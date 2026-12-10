@@ -294,6 +294,48 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   .portfolio-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+
+/* Mobile Telegram WebView performance: preserve the look with static glass and gradients. */
+@media (max-width: 700px), (pointer: coarse) {
+  body::before, body::after, .top::before {
+    animation: none !important;
+    filter: none !important;
+    -webkit-filter: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body::before {
+    inset: 0;
+    opacity: .7;
+    background:
+      radial-gradient(ellipse at 86% 0%, rgba(156,124,255,.16), transparent 38%),
+      radial-gradient(ellipse at 0% 34%, rgba(103,75,163,.12), transparent 34%);
+  }
+  body::after {
+    opacity: .2;
+    box-shadow: none;
+  }
+  .top::before {
+    opacity: .3;
+    box-shadow: none;
+  }
+  .mode-switch, .group, .receipt, .bar, .contact-link,
+  .pin-overlay, .gallery-lightbox, .portfolio-index {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .mode-switch { background: rgba(25,23,32,.96); }
+  .group { background: rgba(25,23,32,.96); box-shadow: none; }
+  .receipt { background: #17141e; box-shadow: none; }
+  .bar { background: rgba(17,15,19,.98); box-shadow: none; }
+  .pin-overlay { background: rgba(5,5,9,.94); }
+  .gallery-lightbox { background: rgba(5,4,10,.98); }
+  .portfolio-thumb { box-shadow: none; }
+  .portfolio-thumb img { transition: none; }
+  .portfolio-index { background: rgba(12,10,18,.9); }
+  .section { animation: none; }
+}
+
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -393,12 +435,12 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 // ===== ПРАЙС: здесь меняются услуги и цены =====
 var CUR = "₽";
 var WORKS = [
- {src:"work-01.webp",alt:"Серебристый маникюр с блёстками"},
- {src:"work-02.webp",alt:"Белый маникюр с художественной росписью"},
- {src:"work-03.webp",alt:"Бордовый маникюр со звёздами"},
- {src:"work-04.webp",alt:"Нюдовый маникюр с чёрным френчем"},
- {src:"work-05.webp",alt:"Белый маникюр с рисунком вишен"},
- {src:"work-06.webp",alt:"Серебристый маникюр с объёмным дизайном"}
+ {src:"https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/work-01.webp",alt:"Серебристый маникюр с блёстками"},
+ {src:"https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/work-02.webp",alt:"Белый маникюр с художественной росписью"},
+ {src:"https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/work-03.webp",alt:"Бордовый маникюр со звёздами"},
+ {src:"https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/work-04.webp",alt:"Нюдовый маникюр с чёрным френчем"},
+ {src:"https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/work-05.webp",alt:"Белый маникюр с рисунком вишен"},
+ {src:"https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/work-06.webp",alt:"Серебристый маникюр с объёмным дизайном"}
 ];
 var MENU = [
  {title:"Снятие покрытия",items:[
@@ -740,7 +782,7 @@ function render(){
   var h='<details class="group portfolio-group" '+(portfolioOpen?'open':'')+'><summary><span class="group-title">Мои работы</span><span class="group-meta">6 фото <span class="chev">⌄</span></span></summary>';
   h+='<div class="portfolio-intro">Немного вдохновения — реальные работы Светочки.</div><div class="portfolio-grid">';
   WORKS.forEach(function(work,index){
-    h+='<button type="button" class="portfolio-thumb gallery-open" data-full="'+work.src+'" data-caption="'+esc(work.alt)+'" aria-label="Открыть фотографию '+(index+1)+'"><img src="'+work.src+'" alt="'+esc(work.alt)+'" loading="lazy"><span class="portfolio-index">'+String(index+1).padStart(2,"0")+'</span></button>';
+    h+='<button type="button" class="portfolio-thumb gallery-open" data-full="'+work.src+'" data-caption="'+esc(work.alt)+'" aria-label="Открыть фотографию '+(index+1)+'"><img src="'+work.src+'" alt="'+esc(work.alt)+'" loading="lazy" decoding="async" fetchpriority="low" width="1280" height="800"><span class="portfolio-index">'+String(index+1).padStart(2,"0")+'</span></button>';
   });
   h+='</div></details>';
 
@@ -751,14 +793,14 @@ function render(){
     if(g.note)h+='<div class="group-note">'+esc(g.note)+'</div>';
     if(g.title==="Наращивание"){
       h+='<div class="extension-guide"><div class="extension-guide-head"><span class="extension-guide-title">Подбор длины</span><span class="extension-guide-hint">S · M · L · XL · 3XL</span></div>';
-      h+='<button type="button" class="extension-image-button gallery-open" data-full="nail-length-guide.webp" data-caption="Размерная сетка длины ногтей S–3XL" aria-label="Открыть размерную сетку длины ногтей"><img src="nail-length-guide.webp" alt="Размерная сетка длины ногтей от S до 3XL" loading="lazy"></button></div>';
+      h+='<button type="button" class="extension-image-button gallery-open" data-full="https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/nail-length-guide.webp" data-caption="Размерная сетка длины ногтей S–3XL" aria-label="Открыть размерную сетку длины ногтей"><img src="https://raw.githubusercontent.com/SanseiNoSora/nail_calc/main/nail-length-guide.webp" alt="Размерная сетка длины ногтей от S до 3XL" loading="lazy" decoding="async" fetchpriority="low" width="1024" height="1536"></button></div>';
     }
     h+='<div class="rows">';
     g.items.forEach(function(it,i){
       var k=key(c,i),q=Q[k]||0;
       var sub=it.t==="pct"?("+"+it.p+"% к стоимости маникюра с дизайном"):(it.p===0?"бесплатно":money(it.p)+(LBL[it.t]?" "+LBL[it.t]:""));
       if(q>0&&!tog(it))sub+=" · всего "+money(it.p*q);
-      h+='<div class="row'+(q?' on':'')+'"><div class="nm"><b>'+esc(it.n)+'</b><small>'+esc(sub)+'</small></div><div class="ctl">';
+      h+='<div class="row'+(q?' on':'')+'" data-row-k="'+k+'"><div class="nm"><b>'+esc(it.n)+'</b><small>'+esc(sub)+'</small></div><div class="ctl">';
       if(tog(it)){
         h+='<button type="button" class="toggle-btn'+(q?' on':'')+'" data-k="'+k+'" data-d="'+(q?-1:1)+'">'+(q?'Выбрано':'Выбрать')+'</button>';
       }else{
@@ -769,6 +811,37 @@ function render(){
     h+='</div></details>';
   });
   listEl.innerHTML=h;
+  updateTotals();
+  if(MODE==="master"&&document.getElementById("rc").classList.contains("show"))receipt();
+}
+function updateUI(){
+  // Update existing service rows in place. Do not rebuild the gallery or accordion DOM on every +/− tap.
+  document.querySelectorAll(".service-group").forEach(function(group,c){
+    var activeCount=0;
+    MENU[c].items.forEach(function(it,i){
+      var q=Q[key(c,i)]||0;
+      if(q>0)activeCount++;
+      var row=group.querySelector('[data-row-k="'+key(c,i)+'"]');
+      if(!row)return;
+      row.classList.toggle("on",q>0);
+      var small=row.querySelector(".nm small");
+      if(small){
+        var sub=it.t==="pct"?("+"+it.p+"% к стоимости маникюра с дизайном"):(it.p===0?"бесплатно":money(it.p)+(LBL[it.t]?" "+LBL[it.t]:""));
+        if(q>0&&!tog(it))sub+=" · всего "+money(it.p*q);
+        small.textContent=sub;
+      }
+      var toggle=row.querySelector(".toggle-btn");
+      if(toggle){
+        toggle.classList.toggle("on",q>0);
+        toggle.textContent=q?"Выбрано":"Выбрать";
+        toggle.dataset.d=q?-1:1;
+      }
+      var quantity=row.querySelector(".q");
+      if(quantity)quantity.textContent=q;
+    });
+    var meta=group.querySelector(".group-meta");
+    if(meta)meta.innerHTML=(activeCount?activeCount+" выбрано · ":"")+'<span class="chev">⌄</span>';
+  });
   updateTotals();
   if(MODE==="master"&&document.getElementById("rc").classList.contains("show"))receipt();
 }
@@ -873,13 +946,14 @@ document.getElementById("list").addEventListener("click",function(e){
   var k=b.dataset.k,p=k.split("-"),it=MENU[Number(p[0])].items[Number(p[1])];
   Q[k]=Math.max(0,Math.min(mx(it),(Q[k]||0)+Number(b.dataset.d)));
   if(it.g&&Q[k]>0)MENU.forEach(function(g,c){g.items.forEach(function(o,i){if(o.g===it.g&&key(c,i)!==k)Q[key(c,i)]=0})});
-  render();
+  updateUI();
 });
 document.getElementById("list").addEventListener("click",function(e){
   var thumb=e.target.closest(".gallery-open");
   if(!thumb)return;
   var overlay=document.getElementById("gallery-lightbox");
   var image=document.getElementById("gallery-lightbox-image");
+  image.decoding="async";image.loading="eager";
   image.src=thumb.dataset.full;
   image.alt=thumb.dataset.caption||"Фотография работы";
   document.getElementById("gallery-lightbox-caption").textContent=thumb.dataset.caption||"";
@@ -935,8 +1009,8 @@ document.getElementById("pin-form").addEventListener("submit",async function(e){
     submit.textContent="Войти";
   }
 });
-document.getElementById("clearAll").onclick=function(){Q={};render();hideReceipt();showToast("Выбор очищен")};
-document.getElementById("rs").onclick=function(){Q={};customerName="";visitDate=localDate();document.getElementById("customer-name").value="";document.getElementById("visit-date").value=visitDate;render();hideReceipt();showToast("Расчёт сброшен")};
+document.getElementById("clearAll").onclick=function(){Q={};updateUI();hideReceipt();showToast("Выбор очищен")};
+document.getElementById("rs").onclick=function(){Q={};customerName="";visitDate=localDate();document.getElementById("customer-name").value="";document.getElementById("visit-date").value=visitDate;updateUI();hideReceipt();showToast("Расчёт сброшен")};
 document.getElementById("ck").onclick=function(){
   var r=document.getElementById("rc");
   if(r.classList.contains("show"))hideReceipt();else showReceipt();
