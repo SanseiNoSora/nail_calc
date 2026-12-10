@@ -393,12 +393,12 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 // ===== ПРАЙС: здесь меняются услуги и цены =====
 var CUR = "₽";
 var WORKS = [
- {src:"assets/work-01.webp",alt:"Серебристый маникюр с блёстками"},
- {src:"assets/work-02.webp",alt:"Белый маникюр с художественной росписью"},
- {src:"assets/work-03.webp",alt:"Бордовый маникюр со звёздами"},
- {src:"assets/work-04.webp",alt:"Нюдовый маникюр с чёрным френчем"},
- {src:"assets/work-05.webp",alt:"Белый маникюр с рисунком вишен"},
- {src:"assets/work-06.webp",alt:"Серебристый маникюр с объёмным дизайном"}
+ {src:"work-01.webp",alt:"Серебристый маникюр с блёстками"},
+ {src:"work-02.webp",alt:"Белый маникюр с художественной росписью"},
+ {src:"work-03.webp",alt:"Бордовый маникюр со звёздами"},
+ {src:"work-04.webp",alt:"Нюдовый маникюр с чёрным френчем"},
+ {src:"work-05.webp",alt:"Белый маникюр с рисунком вишен"},
+ {src:"work-06.webp",alt:"Серебристый маникюр с объёмным дизайном"}
 ];
 var MENU = [
  {title:"Снятие покрытия",items:[
@@ -751,7 +751,7 @@ function render(){
     if(g.note)h+='<div class="group-note">'+esc(g.note)+'</div>';
     if(g.title==="Наращивание"){
       h+='<div class="extension-guide"><div class="extension-guide-head"><span class="extension-guide-title">Подбор длины</span><span class="extension-guide-hint">S · M · L · XL · 3XL</span></div>';
-      h+='<button type="button" class="extension-image-button gallery-open" data-full="assets/nail-length-guide.webp" data-caption="Размерная сетка длины ногтей S–3XL" aria-label="Открыть размерную сетку длины ногтей"><img src="assets/nail-length-guide.webp" alt="Размерная сетка длины ногтей от S до 3XL" loading="lazy"></button></div>';
+      h+='<button type="button" class="extension-image-button gallery-open" data-full="nail-length-guide.webp" data-caption="Размерная сетка длины ногтей S–3XL" aria-label="Открыть размерную сетку длины ногтей"><img src="nail-length-guide.webp" alt="Размерная сетка длины ногтей от S до 3XL" loading="lazy"></button></div>';
     }
     h+='<div class="rows">';
     g.items.forEach(function(it,i){
