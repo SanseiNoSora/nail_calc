@@ -357,12 +357,16 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   border-radius:12px;border:1px solid rgba(232,235,248,.16);touch-action:pan-y;
 }
 .receipt-preview-actions{width:100%;display:flex;gap:8px}
-.receipt-preview-actions a,.receipt-preview-actions button{
-  flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;
+.receipt-preview-actions button{
+  flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;
   border-radius:12px;text-decoration:none;font:600 12px Inter,Arial,sans-serif;
+  padding:0 10px;cursor:pointer;
 }
-.receipt-preview-download{
+.receipt-preview-share{
   color:#fff;background:linear-gradient(135deg,#a987ff,#7953e8);border:0;
+}
+.receipt-preview-open{
+  color:#e8e2f5;background:rgba(255,255,255,.07);border:1px solid rgba(232,235,248,.16);
 }
 .receipt-preview-close{
   color:#e8e2f5;background:rgba(255,255,255,.07);border:1px solid rgba(232,235,248,.16);
@@ -464,10 +468,13 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 <div class="receipt-preview" id="receipt-preview" hidden role="dialog" aria-modal="true" aria-label="Сохранение PNG-чека">
   <div class="receipt-preview-card">
     <div class="receipt-preview-title">Чек готов 💜</div>
-    <div class="receipt-preview-help">Нажми и удерживай изображение, чтобы сохранить его в фотографии. Или воспользуйся кнопкой ниже.</div>
+    <div class="receipt-preview-help">Нажми «Поделиться PNG» и выбери, куда сохранить файл. Если системное меню недоступно, нажми и удерживай изображение или открой его отдельно.</div>
     <img class="receipt-preview-image" id="receipt-preview-image" alt="PNG-чек wwwmrm.nails">
     <div class="receipt-preview-actions">
-      <a class="receipt-preview-download" id="receipt-preview-download" href="#" download="wwwmrm_receipt.png">Скачать PNG</a>
+      <button class="receipt-preview-share" id="receipt-preview-share" type="button">Поделиться PNG</button>
+      <button class="receipt-preview-open" id="receipt-preview-open" type="button">Открыть отдельно</button>
+    </div>
+    <div class="receipt-preview-actions">
       <button class="receipt-preview-close" id="receipt-preview-close" type="button">Закрыть</button>
     </div>
   </div>
@@ -566,6 +573,8 @@ function fileSafeName(v){
   return String(v||"").trim().replace(/[^\p{L}\p{N}_-]+/gu,"_").replace(/^_+|_+$/g,"") || "chek";
 }
 var receiptPreviewUrl=null;
+var receiptPreviewBlob=null;
+var receiptPreviewFilename="wwwmrm_receipt.png";
 
 function canvasPngBlob(canvas){
   var dataUrl=canvas.toDataURL("image/png");
@@ -576,17 +585,38 @@ function canvasPngBlob(canvas){
   return new Blob([bytes],{type:"image/png"});
 }
 
+// Вызывать только непосредственно из пользовательского нажатия:
+// системное меню браузера требует активного пользовательского действия.
+function trySharePng(blob,filename){
+  if(typeof File==="undefined" || typeof navigator.share!=="function")return false;
+  try{
+    var file=new File([blob],filename,{type:"image/png"});
+    if(typeof navigator.canShare==="function" && !navigator.canShare({files:[file]}))return false;
+    var sharePromise=navigator.share({files:[file],title:"Чек wwwmrm.nails"});
+    if(sharePromise && typeof sharePromise.then==="function"){
+      sharePromise.then(function(){
+        showToast("Меню отправки закрыто. Если ты выбрала сохранение, проверь Фото или Файлы.");
+      }).catch(function(err){
+        if(err && err.name==="AbortError")return;
+        showToast("Не удалось открыть системное меню. Удерживай изображение, чтобы сохранить его.");
+      });
+    }
+    return true;
+  }catch(err){
+    return false;
+  }
+}
+
 function openReceiptPreview(blob,filename){
   var overlay=document.getElementById("receipt-preview");
   var img=document.getElementById("receipt-preview-image");
-  var download=document.getElementById("receipt-preview-download");
   if(receiptPreviewUrl)URL.revokeObjectURL(receiptPreviewUrl);
+  receiptPreviewBlob=blob;
+  receiptPreviewFilename=filename||"wwwmrm_receipt.png";
   receiptPreviewUrl=URL.createObjectURL(blob);
   img.src=receiptPreviewUrl;
-  download.href=receiptPreviewUrl;
-  download.download=filename;
   overlay.hidden=false;
-  showToast("Чек готов. Его можно сохранить из просмотра изображения.");
+  showToast("Чек готов. Выбери «Поделиться PNG» или удерживай изображение.");
 }
 
 function closeReceiptPreview(){
@@ -598,49 +628,46 @@ function closeReceiptPreview(){
     URL.revokeObjectURL(receiptPreviewUrl);
     receiptPreviewUrl=null;
   }
+  receiptPreviewBlob=null;
+}
+
+function shareReceiptPreview(){
+  if(!receiptPreviewBlob)return;
+  if(!trySharePng(receiptPreviewBlob,receiptPreviewFilename)){
+    showToast("Системное меню недоступно. Нажми и удерживай чек, чтобы сохранить изображение.");
+  }
+}
+
+function openReceiptImageSeparately(){
+  if(!receiptPreviewUrl)return;
+  var opened=window.open(receiptPreviewUrl,"_blank");
+  if(!opened){
+    showToast("Не удалось открыть отдельную вкладку. Нажми и удерживай изображение выше.");
+  }
 }
 
 function saveCanvas(canvas,filename){
   var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-    (navigator.maxTouchPoints>1 && /Macintosh/i.test(navigator.userAgent));
+    (navigator.maxTouchPoints>1 && /Macintosh/i.test(navigator.userAgent)) ||
+    !!(window.Telegram && Telegram.WebApp && /android|ios/i.test(Telegram.WebApp.platform||""));
 
-  // На компьютере оставляем привычное скачивание файла.
-  if(!mobile){
-    var desktopLink=document.createElement("a");
-    desktopLink.href=canvas.toDataURL("image/png");
-    desktopLink.download=filename;
-    document.body.appendChild(desktopLink);
-    desktopLink.click();
-    document.body.removeChild(desktopLink);
-    showToast("Чек сохранён в PNG");
+  var blob=canvasPngBlob(canvas);
+
+  // На телефоне сначала предлагаем системное меню — оно вызывается прямо по нажатию.
+  if(mobile){
+    if(trySharePng(blob,filename))return;
+    openReceiptPreview(blob,filename);
     return;
   }
 
-  // На телефоне сначала пробуем открыть системное меню отправки файла.
-  // Вызов share выполняется в том же пользовательском действии.
-  var blob;
-  try{
-    blob=canvasPngBlob(canvas);
-    if(typeof File!=="undefined" && navigator.share && navigator.canShare){
-      var file=new File([blob],filename,{type:"image/png"});
-      if(navigator.canShare({files:[file]})){
-        navigator.share({files:[file],title:"Чек wwwmrm.nails"})
-          .then(function(){
-            showToast("Чек готов — выбери «Сохранить изображение» или «Сохранить в Файлы».");
-          })
-          .catch(function(err){
-            if(err && err.name==="AbortError")return;
-            openReceiptPreview(blob,filename);
-          });
-        return;
-      }
-    }
-  }catch(err){
-    // Если Web Share API недоступен в Telegram WebView, покажем предпросмотр.
-  }
-
-  // Резервный вариант для Telegram WebView без поддержки отправки файлов.
-  openReceiptPreview(blob||canvasPngBlob(canvas),filename);
+  // На компьютере оставляем привычную загрузку, но не заявляем, что файл уже сохранён.
+  var desktopLink=document.createElement("a");
+  desktopLink.href=canvas.toDataURL("image/png");
+  desktopLink.download=filename;
+  document.body.appendChild(desktopLink);
+  desktopLink.click();
+  document.body.removeChild(desktopLink);
+  showToast("Браузер начал загрузку PNG. Проверь папку «Загрузки».");
 }
 function drawRoundRect(ctx,x,y,w,h,r){
   ctx.beginPath();
@@ -892,7 +919,7 @@ function render(){
     : MENU.map(function(g,c){return c<2});
 
   var h='<details class="group portfolio-group" '+(portfolioOpen?'open':'')+'><summary><span class="group-title">Мои работы</span><span class="group-meta">6 фото <span class="chev">⌄</span></span></summary>';
-  h+='<div class="portfolio-intro">Немного вдохновения — реальные работы Светочки.</div><div class="portfolio-grid">';
+  h+='<div class="portfolio-intro">Немного вдохновения моими работами.</div><div class="portfolio-grid">';
   WORKS.forEach(function(work,index){
     h+='<button type="button" class="portfolio-thumb gallery-open" data-full="'+work.src+'" data-caption="'+esc(work.alt)+'" aria-label="Открыть фотографию '+(index+1)+'"><img src="'+work.src+'" alt="'+esc(work.alt)+'" loading="lazy" decoding="async" fetchpriority="low" width="1280" height="800"><span class="portfolio-index">'+String(index+1).padStart(2,"0")+'</span></button>';
   });
@@ -1078,6 +1105,8 @@ function closeGalleryLightbox(){
 }
 document.getElementById("gallery-lightbox-close").addEventListener("click",closeGalleryLightbox);
 document.getElementById("receipt-preview-close").addEventListener("click",closeReceiptPreview);
+document.getElementById("receipt-preview-share").addEventListener("click",shareReceiptPreview);
+document.getElementById("receipt-preview-open").addEventListener("click",openReceiptImageSeparately);
 document.getElementById("receipt-preview").addEventListener("click",function(e){
   if(e.target===this)closeReceiptPreview();
 });
@@ -1159,4 +1188,5 @@ render();
 </script>
 </body>
 </html>
+
 
