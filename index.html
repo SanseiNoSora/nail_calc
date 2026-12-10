@@ -3,58 +3,218 @@
 <head>
 <meta charset="utf-8">
 <title>Калькулятор маникюра</title>
-<meta name="claude:search" content="Прототип мини-приложения для мастера маникюра: список услуг с ценами, кнопки плюс и минус для количества ногтей, итоговая сумма и готовый чек. Похоже на калькулятор прайс-листа салона.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0d">
 <style>
-:root{--bg:#0a0910;--card:#15121e;--tx:#eceaf4;--mut:#a9a6bb;--ac:#a66cff;--acx:#0a0910;--ln:#2d2745;--soft:#221a3a;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
+:root{
+  color-scheme:dark;
+  --bg:#0b0a0d;--panel:#151318;--panel-2:#1c1920;--panel-3:#24202a;
+  --text:#f4f0e9;--muted:#a9a1a9;--gold:#9c7cff;--gold-2:#d7ccff;
+  --line:rgba(156,124,255,.24);--green:#a6c4a4;--danger:#d69b9b;
+  --radius:20px;--shadow:0 16px 42px rgba(0,0,0,.28);
+  font-synthesis:none;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-h1{font:600 22px/1.2 Georgia,"Times New Roman",serif;margin:0;padding:18px 16px 4px;background:linear-gradient(90deg,#f4f4fa,#9d9bb4 50%,#f4f4fa);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
-.hint{margin:0;padding:0 16px 8px;color:var(--mut);font-size:14px}
-h2{font:600 17px/1.2 Georgia,"Times New Roman",serif;margin:22px 16px 8px;color:var(--ac)}
-.grp{background:var(--card);margin:0 12px;border-radius:16px;overflow:hidden;border:1px solid var(--ln)}
-.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--ln)}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;background:
+  radial-gradient(ellipse at 85% -5%,rgba(156,124,255,.18),transparent 36%),
+  radial-gradient(ellipse at -10% 35%,rgba(103,75,163,.14),transparent 32%),var(--bg);
+  color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding:0 0 calc(142px + env(safe-area-inset-bottom,0px));
+}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.top{max-width:760px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) 18px 12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.brand-mark{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:17px;background:linear-gradient(145deg,#28222a,#111015);box-shadow:0 0 24px rgba(156,124,255,.16)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(31px,8vw,43px);line-height:1.04;font-weight:500;letter-spacing:-.035em;margin:19px 0 9px}
+h1 em{font-weight:400;color:var(--gold-2);font-style:italic}
+.lead{max-width:490px;color:var(--muted);font-size:14px;margin:0}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:22px 0 0;padding:5px;border:1px solid var(--line);border-radius:16px;background:rgba(21,19,24,.82)}
+.mode-btn{border:0;border-radius:11px;background:transparent;color:var(--muted);padding:11px 9px;font-weight:650;font-size:13px;transition:background .22s,color .22s,transform .22s}
+.mode-btn.active{background:linear-gradient(135deg,#b596ff,#7b57e6);color:#f7f4ff;box-shadow:0 5px 16px rgba(156,124,255,.22)}
+main{max-width:760px;margin:0 auto;padding:0 14px}
+.section{margin:23px 0 0;animation:rise .45s both}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 4px 11px}
+.kicker{display:block;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;font-weight:500;margin:0}
+.section-note{font-size:11px;color:var(--muted);text-align:right;max-width:130px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.preset{
+  position:relative;text-align:left;min-width:0;padding:14px 13px 13px;border:1px solid var(--line);
+  border-radius:17px;background:linear-gradient(145deg,rgba(36,32,42,.96),rgba(21,19,24,.96));
+  box-shadow:0 8px 24px rgba(0,0,0,.13), 0 0 18px rgba(156,124,255,.06);transition:transform .18s,border-color .18s,background .18s;
+}
+.preset:active{transform:scale(.975)}
+.preset:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.preset .spark{display:block;color:var(--gold);font-size:14px;margin-bottom:8px}
+.preset strong{display:block;font-size:13px;line-height:1.25;font-weight:700}
+.preset small{display:block;min-height:31px;color:var(--muted);font-size:10px;line-height:1.35;margin-top:5px}
+.preset .preset-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px}
+.preset b{color:var(--gold-2);font-size:14px}
+.preset .apply{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 8px}
+.preset-hint{margin:9px 4px 0;color:var(--muted);font-size:11px;line-height:1.4}
+.text-btn{border:0;background:transparent;color:var(--gold);font-size:12px;padding:7px 3px}
+.groups{display:grid;gap:10px}
+.group{border:1px solid var(--line);border-radius:17px;background:rgba(21,19,24,.93);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10)}
+.group summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 15px;cursor:pointer;user-select:none}
+.group summary::-webkit-details-marker{display:none}
+.group-title{font-family:Georgia,"Times New Roman",serif;font-size:18px}
+.group-meta{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:11px}
+.group-meta .chev{color:var(--gold);font-size:15px;transition:transform .2s}
+.group[open] .group-meta .chev{transform:rotate(180deg)}
+.group-note{padding:0 15px 10px;color:var(--muted);font-size:11px}
+.rows{border-top:1px solid rgba(156,124,255,.12)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 12px;border-top:1px solid rgba(156,124,255,.12);transition:background .2s}
 .row:first-child{border-top:0}
-.row.on{background:var(--soft)}
+.row.on{background:rgba(156,124,255,.08)}
 .nm{flex:1;min-width:0}
-.nm b{font-weight:500;display:block}
-.nm small{color:var(--mut);font-size:13px}
-.ctl{display:flex;align-items:center;gap:4px}
-button{font:inherit;color:inherit;cursor:pointer}
-.b{width:40px;height:40px;border-radius:50%;border:1px solid var(--ln);background:var(--card);font-size:22px;line-height:1}
-.b:focus-visible,.pill:focus-visible,.go:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-.q{min-width:28px;text-align:center;font-weight:600}
-.tg{min-width:84px;height:40px;border-radius:20px;border:1px solid var(--ln);background:var(--card);padding:0 14px}
-.tg.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
-.sum{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.sum span{color:var(--mut);font-size:14px}
-.sum strong{font:700 28px/1.1 Georgia,"Times New Roman",serif;background:linear-gradient(180deg,#ffffff,#a8a6bd);-webkit-background-clip:text;background-clip:text;color:transparent}
-.acts{display:flex;gap:8px}
-.pill{height:46px;border-radius:23px;border:1px solid var(--ln);background:var(--card);padding:0 18px}
-.go{flex:1;height:46px;border-radius:23px;border:0;background:var(--ac);color:var(--acx);font-weight:600}
-#rc{display:none;margin:16px 12px 0;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px}
-#rc.show{display:block}
-#rc div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
-#rc .t{border-top:1px solid var(--ln);margin-top:6px;padding-top:10px;font-weight:700}
-#rc p{margin:0;color:var(--mut)}
-#cp{margin-top:10px}
+.nm b{display:block;font-size:13px;font-weight:600;line-height:1.3}
+.nm small{display:block;color:var(--muted);font-size:10px;line-height:1.35;margin-top:4px}
+.ctl{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.qty-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);font-size:19px;line-height:1;display:grid;place-items:center;transition:background .15s,transform .15s}
+.qty-btn:active{transform:scale(.9);background:var(--panel-3)}
+.q{min-width:18px;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.toggle-btn{min-width:86px;height:35px;border-radius:22px;border:1px solid var(--line);background:var(--panel-2);padding:0 12px;font-size:11px;font-weight:650}
+.toggle-btn.on{background:linear-gradient(135deg,#b596ff,#7b57e6);color:#f7f4ff;border-color:transparent}
+.empty-note{padding:15px;color:var(--muted);font-size:12px}
+.receipt{
+  display:none;margin:22px 0 6px;padding:17px;border:1px solid rgba(156,124,255,.34);
+  border-radius:20px;background:linear-gradient(150deg,#1d1920,#131116);box-shadow:var(--shadow);
+  animation:rise .32s both;
+}
+.receipt.show{display:block}
+.receipt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
+.receipt-head h2{font-size:23px}
+.receipt-stamp{color:var(--gold);font-size:9px;letter-spacing:.16em;text-transform:uppercase;text-align:right}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 14px}
+.field{display:block;min-width:0}
+.field span{display:block;color:var(--muted);font-size:10px;margin:0 0 5px}
+.field input{width:100%;height:42px;border-radius:11px;border:1px solid var(--line);background:#100e12;color:var(--text);padding:0 10px;font-size:12px;min-width:0}
+.field input::placeholder{color:#77717a}
+.receipt-lines{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0}
+.receipt-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:12px}
+.receipt-line span:first-child{min-width:0}
+.receipt-line span:last-child{white-space:nowrap;color:var(--gold-2);font-variant-numeric:tabular-nums}
+.receipt-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px}
+.receipt-total span{font-size:12px;color:var(--muted)}
+.receipt-total strong{font:500 27px/1 Georgia,"Times New Roman",serif;color:var(--gold-2)}
+.receipt-foot{color:var(--muted);font-size:10px;margin:8px 0 0}
+.receipt-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:14px}
+.secondary,.share-btn{height:44px;border-radius:13px;padding:0 12px;font-size:12px;font-weight:700}
+.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.share-btn{background:linear-gradient(135deg,#b596ff,#7b57e6);border:0;color:#f7f4ff}
+.bar{
+  position:fixed;z-index:10;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
+  background:rgba(17,15,19,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line);
+  box-shadow:0 -12px 32px rgba(0,0,0,.22)
+}
+.bar-inner{max-width:732px;margin:0 auto}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.bar-label{display:block;color:var(--muted);font-size:10px}
+.bar-count{display:block;color:#817a83;font-size:10px;margin-top:2px}
+.total{font:500 26px/1 Georgia,"Times New Roman",serif;color:var(--gold-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar-actions{display:grid;grid-template-columns:.75fr 1.6fr;gap:8px}
+.reset-btn,.checkout-btn{height:45px;border-radius:14px;font-size:12px;font-weight:700}
+.reset-btn{border:1px solid var(--line);background:transparent;color:var(--muted)}
+.checkout-btn{border:0;background:linear-gradient(135deg,#b596ff,#7b57e6);color:#f7f4ff;box-shadow:0 6px 18px rgba(156,124,255,.24)}
+.checkout-btn span{font-size:16px;margin-left:5px}
+.toast{
+  position:fixed;z-index:20;left:50%;bottom:calc(126px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,10px);opacity:0;pointer-events:none;max-width:calc(100% - 32px);
+  padding:10px 14px;border:1px solid var(--line);border-radius:22px;background:#241d30;color:var(--text);
+  box-shadow:var(--shadow);font-size:11px;text-align:center;transition:opacity .2s,transform .2s
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:620px){
+  .top{padding-left:24px;padding-right:24px}
+  main{padding:0 24px}
+  .presets{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .preset{padding:15px}
+}
+@media(max-width:370px){
+  .top{padding-left:14px;padding-right:14px}
+  main{padding:0 10px}
+  .row{padding:11px 9px;gap:7px}
+  .nm b{font-size:12px}
+  .qty-btn{width:31px;height:31px}
+  .toggle-btn{min-width:76px;padding:0 8px}
+  .fields{grid-template-columns:1fr}
+  .preset{padding:12px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<h1>Калькулятор маникюра</h1>
-<p class="hint">Нажимай услуги, итог считается сам.</p>
-<div id="list"></div>
-<section id="rc" aria-live="polite"></section>
+<header class="top">
+  <div class="brand"><span class="brand-mark">✦</span><span>NAIL STUDIO · CALCULATOR</span></div>
+  <h1>Красота<br><em>в деталях.</em></h1>
+  <p class="lead" id="intro">Соберите желаемые услуги и узнайте предварительную стоимость. Финальную сумму мастер подтвердит после консультации.</p>
+  <div class="mode-switch" role="group" aria-label="Режим калькулятора">
+    <button class="mode-btn active" type="button" data-mode="client">Я клиент</button>
+    <button class="mode-btn" type="button" data-mode="master">Я мастер</button>
+  </div>
+</header>
+
+<main>
+  <section class="section" aria-labelledby="preset-title">
+    <div class="section-head">
+      <div><span class="kicker">БЫСТРЫЙ ВЫБОР</span><h2 id="preset-title">Готовые комплекты</h2></div>
+      <span class="section-note">Популярные сочетания услуг</span>
+    </div>
+    <div class="presets" id="presets"></div>
+    <p class="preset-hint">Комплект заменяет выбранные маникюр, наращивание и дизайн. Снятие и дополнительные услуги сохраняются.</p>
+  </section>
+
+  <section class="section" aria-labelledby="services-title">
+    <div class="section-head">
+      <div><span class="kicker">КОНСТРУКТОР УСЛУГ</span><h2 id="services-title">Собери свой набор</h2></div>
+      <button class="text-btn" type="button" id="clearAll">Очистить выбор</button>
+    </div>
+    <div id="list" class="groups"></div>
+  </section>
+
+  <section id="rc" class="receipt" aria-live="polite">
+    <div class="receipt-head">
+      <div><span class="kicker">ВАШ РАСЧЁТ</span><h2 id="receipt-title">Предварительный чек</h2></div>
+      <span class="receipt-stamp">Nail<br>calculator</span>
+    </div>
+    <div class="fields">
+      <label class="field"><span id="person-label">Ваше имя · необязательно</span><input id="customer-name" type="text" maxlength="60" placeholder="Например, Анна" autocomplete="name"></label>
+      <label class="field"><span id="date-label">Желаемая дата</span><input id="visit-date" type="date"></label>
+    </div>
+    <div id="receipt-lines" class="receipt-lines"></div>
+    <div class="receipt-total"><span>Итого</span><strong id="receipt-total">0 ₽</strong></div>
+    <p class="receipt-foot" id="receipt-foot">Расчёт предварительный. Итоговую стоимость мастер подтвердит после консультации.</p>
+    <div class="receipt-actions">
+      <button class="secondary" type="button" id="copy-receipt">Скопировать</button>
+      <button class="share-btn" type="button" id="share-receipt">Поделиться чеком ↗</button>
+    </div>
+  </section>
+</main>
+
 <div class="bar">
-  <div class="sum"><span id="cnt">Ничего не выбрано</span><strong id="tot">0 ₽</strong></div>
-  <div class="acts"><button class="pill" id="rs">Сбросить</button><button class="go" id="ck">Показать чек</button></div>
+  <div class="bar-inner">
+    <div class="bar-top">
+      <div><span class="bar-label">Предварительная стоимость</span><span class="bar-count" id="cnt">Пока ничего не выбрано</span></div>
+      <strong class="total" id="tot">0 ₽</strong>
+    </div>
+    <div class="bar-actions">
+      <button class="reset-btn" id="rs" type="button">Сбросить</button>
+      <button class="checkout-btn" id="ck" type="button">Посмотреть расчёт <span>↗</span></button>
+    </div>
+  </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 // ===== ПРАЙС: здесь меняются услуги и цены =====
-// t: "fixed" — одна штука (кнопка «Выбрать»); "nail" — цена за ноготь (до 10); "count" — цена за штуку
 var CUR = "₽";
 var MENU = [
  {title:"Снятие покрытия",items:[
@@ -62,60 +222,69 @@ var MENU = [
   {n:"Моё",p:0,t:"fixed",g:"s"}]},
  {title:"Маникюр",items:[
   {n:"Гигиенический (без покрытия)",p:1500,t:"fixed",g:"m"},
-  {n:"Комбинированный (аппарат + гель + однотон)",p:2000,t:"fixed",g:"m"}]},
+  {n:"Комбинированный (аппарат + гель + укрепление)",p:2000,t:"fixed",g:"m"}]},
  {title:"Наращивание",items:[
   {n:"S–L длина",p:2500,t:"fixed",g:"n"},
   {n:"XL–3XL длина",p:3000,t:"fixed",g:"n"},
   {n:"Коррекция нарощенных ногтей",p:2000,t:"fixed",g:"n"},
-  {n:"Экстра формы (пирамиды, когти и т. д.)",p:500,t:"fixed"},
+  {n:"Экстра формы (пирамиды, когти и т. д.)",p:700,t:"fixed"},
   {n:"Ремонт ногтя",p:150,t:"count",max:10}]},
  {title:"Дизайн",note:"Цена за один ноготь. Однотон входит в стоимость маникюра и наращивания. Лёгкий дизайн без доплаты.",items:[
   {n:"Цветной",p:25,t:"nail"},
-  {n:"Френч",p:40,t:"nail"},
+  {n:"Френч",p:50,t:"nail"},
   {n:"Градиент",p:25,t:"nail"},
   {n:"Слайдеры",p:30,t:"nail"},
   {n:"Стразы",p:20,t:"nail"},
-  {n:"Роспись",p:45,t:"nail"},
+  {n:"Роспись",p:50,t:"nail"},
   {n:"Стемпинг",p:30,t:"nail"},
   {n:"Втирка",p:25,t:"nail"},
   {n:"Кошачий глаз",p:35,t:"nail"},
   {n:"Необычный топ",p:25,t:"nail"},
-  {n:"Фигурки",p:40,t:"nail"},
-  {n:"Фигурки молды",p:40,t:"nail"},
+  {n:"Фигурки",p:100,t:"nail"},
+  {n:"Молды",p:50,t:"nail"},
   {n:"Сложный дизайн (композиция, мелкие детали, многогранность)",p:25,t:"pct",of:["Маникюр","Наращивание","Дизайн"]}]},
  {title:"Дополнительно",items:[
   {n:"Укрепление акриловой пудрой",p:200,t:"fixed"},
   {n:"Парафинотерапия",p:600,t:"fixed"}]}
 ];
 // ===============================================
+// ===============================================
+
 var Q = {};
 var LBL = {nail:"за ноготь",count:"за штуку",fixed:""};
+var MODE = "client";
+var customerName = "";
+var visitDate = localDate();
+var toastTimer = null;
+
+var PRESETS = [
+  {id:"strength-french",title:"Укрепление + френч",desc:"Комбинированный маникюр и френч на 10 ногтей",items:[{c:1,i:1,q:1},{c:3,i:1,q:10}]},
+  {id:"strength-art",title:"Укрепление + френч + роспись",desc:"Френч на 10 ногтей и роспись на 2 ногтях",items:[{c:1,i:1,q:1},{c:3,i:1,q:10},{c:3,i:5,q:2}]},
+  {id:"extension-s",title:"Наращивание S–L + френч",desc:"Наращивание и френч на 10 ногтей",items:[{c:2,i:0,q:1},{c:3,i:1,q:10}]},
+  {id:"extension-xl",title:"Наращивание XL–3XL + френч",desc:"Длинные формы и френч на 10 ногтей",items:[{c:2,i:1,q:1},{c:3,i:1,q:10}]},
+  {id:"hygienic",title:"Гигиенический маникюр",desc:"Маникюр без покрытия",items:[{c:1,i:0,q:1}]}
+];
+
+function localDate(){
+  var d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
+  return y+"-"+m+"-"+day;
+}
+function dateRu(v){
+  if(!v)return "";
+  var p=v.split("-");
+  return p.length===3?p[2]+"."+p[1]+"."+p[0]:v;
+}
+function esc(v){
+  return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});
+}
 function tog(it){return it.t==="fixed"||it.t==="pct"}
 function mx(it){return tog(it)?1:(it.max||10)}
 function money(v){return v.toLocaleString("ru-RU")+" "+CUR}
 function key(c,i){return c+"-"+i}
-function render(){
-  var h="";
-  MENU.forEach(function(g,c){
-    h+='<h2>'+g.title+'</h2>'+(g.note?'<p class="hint">'+g.note+'</p>':'')+'<div class="grp">';
-    g.items.forEach(function(it,i){
-      var k=key(c,i),q=Q[k]||0,sub=it.t==="pct"?("+"+it.p+"% к маникюру, наращиванию и дизайну"):(it.p===0?"бесплатно":money(it.p)+(LBL[it.t]?" "+LBL[it.t]:""));
-      if(q>0&&!tog(it))sub+=" · всего "+money(it.p*q);
-      h+='<div class="row'+(q?' on':'')+'"><div class="nm"><b>'+it.n+'</b><small>'+sub+'</small></div><div class="ctl">';
-      if(tog(it)){
-        h+='<button class="tg'+(q?' on':'')+'" data-k="'+k+'" data-d="'+(q?-1:1)+'">'+(q?'Выбрано':'Выбрать')+'</button>';
-      }else{
-        h+='<button class="b" aria-label="Меньше" data-k="'+k+'" data-d="-1">−</button><span class="q">'+q+'</span><button class="b" aria-label="Больше" data-k="'+k+'" data-d="1">+</button>';
-      }
-      h+='</div></div>';
-    });
-    h+='</div>';
-  });
-  document.getElementById("list").innerHTML=h;
-  var s=sums();
-  document.getElementById("tot").textContent=money(s.total);
-  document.getElementById("cnt").textContent=s.lines.length?("Выбрано позиций: "+s.lines.length):"Ничего не выбрано";
-  if(document.getElementById("rc").className==="show")receipt();
+function showToast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove("show")},2200);
 }
 function sums(){
   var total=0,lines=[];
@@ -133,34 +302,162 @@ function sums(){
   })});
   return {total:total,lines:lines};
 }
+function presetPrice(p){
+  return p.items.reduce(function(sum,x){return sum+MENU[x.c].items[x.i].p*x.q},0);
+}
+function renderPresets(){
+  var h="";
+  PRESETS.forEach(function(p){
+    h+='<button type="button" class="preset" data-preset="'+p.id+'"><span class="spark">✦</span><strong>'+esc(p.title)+'</strong><small>'+esc(p.desc)+'</small><span class="preset-bottom"><b>'+money(presetPrice(p))+'</b><span class="apply">Применить</span></span></button>';
+  });
+  document.getElementById("presets").innerHTML=h;
+}
+function render(){
+  var h="";
+  MENU.forEach(function(g,c){
+    var activeCount=0;
+    g.items.forEach(function(it,i){if(Q[key(c,i)]>0)activeCount++});
+    h+='<details class="group" '+(c<2?'open':'')+'><summary><span class="group-title">'+esc(g.title)+'</span><span class="group-meta">'+(activeCount?activeCount+" выбрано · ":"")+'<span class="chev">⌄</span></span></summary>';
+    if(g.note)h+='<div class="group-note">'+esc(g.note)+'</div>';
+    h+='<div class="rows">';
+    g.items.forEach(function(it,i){
+      var k=key(c,i),q=Q[k]||0;
+      var sub=it.t==="pct"?("+"+it.p+"% к маникюру, наращиванию и дизайну"):(it.p===0?"бесплатно":money(it.p)+(LBL[it.t]?" "+LBL[it.t]:""));
+      if(q>0&&!tog(it))sub+=" · всего "+money(it.p*q);
+      h+='<div class="row'+(q?' on':'')+'"><div class="nm"><b>'+esc(it.n)+'</b><small>'+esc(sub)+'</small></div><div class="ctl">';
+      if(tog(it)){
+        h+='<button type="button" class="toggle-btn'+(q?' on':'')+'" data-k="'+k+'" data-d="'+(q?-1:1)+'">'+(q?'Выбрано':'Выбрать')+'</button>';
+      }else{
+        h+='<button type="button" class="qty-btn" aria-label="Меньше" data-k="'+k+'" data-d="-1">−</button><span class="q">'+q+'</span><button type="button" class="qty-btn" aria-label="Больше" data-k="'+k+'" data-d="1">+</button>';
+      }
+      h+='</div></div>';
+    });
+    h+='</div></details>';
+  });
+  document.getElementById("list").innerHTML=h;
+  updateTotals();
+  if(document.getElementById("rc").classList.contains("show"))receipt();
+}
+function updateTotals(){
+  var s=sums();
+  document.getElementById("tot").textContent=money(s.total);
+  document.getElementById("cnt").textContent=s.lines.length?("Выбрано позиций: "+s.lines.length):"Пока ничего не выбрано";
+}
+function applyPreset(id){
+  var p=PRESETS.find(function(x){return x.id===id});if(!p)return;
+  // Preset replaces manicure, extension and design choices; removal and extras remain.
+  [1,2,3].forEach(function(c){MENU[c].items.forEach(function(it,i){Q[key(c,i)]=0})});
+  p.items.forEach(function(x){Q[key(x.c,x.i)]=x.q});
+  render();showToast("Комплект применён. Снятие и доп. услуги сохранены.");
+}
+function setMode(mode){
+  MODE=mode;
+  document.querySelectorAll(".mode-btn").forEach(function(b){b.classList.toggle("active",b.dataset.mode===mode)});
+  var master=mode==="master";
+  document.getElementById("intro").textContent=master
+    ?"Соберите услуги для клиента, укажите имя и дату, затем отправьте готовый расчёт."
+    :"Соберите желаемые услуги и узнайте предварительную стоимость. Финальную сумму мастер подтвердит после консультации.";
+  document.getElementById("person-label").textContent=master?"Имя клиента · необязательно":"Ваше имя · необязательно";
+  document.getElementById("customer-name").placeholder=master?"Например, Анна":"Как к вам обращаться";
+  document.getElementById("date-label").textContent=master?"Дата расчёта / записи":"Желаемая дата";
+  document.getElementById("receipt-title").textContent=master?"Расчёт для клиента":"Предварительный чек";
+  document.getElementById("receipt-foot").textContent=master
+    ?"Расчёт подготовлен мастером. Финальная стоимость может измениться после согласования дизайна и длины."
+    :"Расчёт предварительный. Итоговую стоимость мастер подтвердит после консультации.";
+  document.getElementById("ck").innerHTML=(master?"Оформить расчёт":"Посмотреть расчёт")+' <span>↗</span>';
+  if(document.getElementById("rc").classList.contains("show"))receipt();
+}
+function receiptText(s){
+  var head=MODE==="master"?"💅 Расчёт стоимости маникюра":"💅 Предварительный расчёт стоимости маникюра";
+  var name=customerName.trim();
+  var lines=[head];
+  if(name)lines.push((MODE==="master"?"Клиент: ":"Имя: ")+name);
+  if(visitDate)lines.push((MODE==="master"?"Дата: ":"Желаемая дата: ")+dateRu(visitDate));
+  lines.push("");
+  s.lines.forEach(function(l){lines.push(l.n+(l.t==="fixed"?"":" × "+l.q)+" — "+money(l.s))});
+  lines.push("");lines.push("Итого: "+money(s.total));
+  lines.push(MODE==="master"?"Расчёт предварительный, финальная стоимость согласуется с клиентом.":"Стоимость предварительная, её подтвердит мастер.");
+  return lines.join("\n");
+}
 function receipt(){
   var s=sums(),r=document.getElementById("rc");
-  if(!s.lines.length){r.innerHTML="<p>Пока пусто. Выбери услуги выше.</p>";return}
+  if(!s.lines.length){
+    document.getElementById("receipt-lines").innerHTML='<p class="empty-note">Пока пусто. Выберите услуги или готовый комплект.</p>';
+    document.getElementById("receipt-total").textContent=money(0);
+    return;
+  }
   var h="";
-  s.lines.forEach(function(l){h+="<div><span>"+l.n+(l.t==="fixed"?"":" × "+l.q)+"</span><span>"+money(l.s)+"</span></div>"});
-  h+='<div class="t"><span>Итого</span><span>'+money(s.total)+'</span></div><button class="pill" id="cp">Скопировать чек</button>';
-  r.innerHTML=h;
-  document.getElementById("cp").onclick=function(){
-    var txt=s.lines.map(function(l){return l.n+(l.t==="fixed"?"":" × "+l.q)+" — "+money(l.s)}).join("\n")+"\nИтого: "+money(s.total);
-    var b=this;
-    try{navigator.clipboard.writeText(txt).then(function(){b.textContent="Скопировано"},function(){b.textContent="Не удалось скопировать"})}
-    catch(e){b.textContent="Не удалось скопировать"}
-  };
+  if(customerName.trim())h+='<div class="receipt-line"><span>'+esc(MODE==="master"?"Клиент":"Имя")+'</span><span>'+esc(customerName.trim())+'</span></div>';
+  if(visitDate)h+='<div class="receipt-line"><span>'+(MODE==="master"?"Дата":"Желаемая дата")+'</span><span>'+esc(dateRu(visitDate))+'</span></div>';
+  s.lines.forEach(function(l){h+='<div class="receipt-line"><span>'+esc(l.n)+(l.t==="fixed"?"":" × "+l.q)+'</span><span>'+money(l.s)+'</span></div>'});
+  document.getElementById("receipt-lines").innerHTML=h;
+  document.getElementById("receipt-total").textContent=money(s.total);
 }
+function showReceipt(){
+  var s=sums();
+  if(!s.lines.length){showToast("Сначала выберите услуги или готовый комплект.");return}
+  var r=document.getElementById("rc");
+  r.classList.add("show");receipt();
+  document.getElementById("ck").innerHTML="Скрыть расчёт <span>⌃</span>";
+  setTimeout(function(){r.scrollIntoView({behavior:"smooth",block:"start"})},60);
+}
+function hideReceipt(){
+  document.getElementById("rc").classList.remove("show");
+  document.getElementById("ck").innerHTML=(MODE==="master"?"Оформить расчёт":"Посмотреть расчёт")+' <span>↗</span>';
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){showToast("Чек скопирован")}).catch(function(){fallbackCopy(text)});
+  }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");showToast("Чек скопирован")}catch(e){showToast("Не удалось скопировать чек")}
+  document.body.removeChild(ta);
+}
+function shareReceipt(){
+  var s=sums();if(!s.lines.length){showToast("Сначала выберите услуги.");return}
+  var txt=receiptText(s);
+  var shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://sanseinosora.github.io/nail_calc/")+"&text="+encodeURIComponent(txt);
+  if(window.Telegram&&Telegram.WebApp&&typeof Telegram.WebApp.openTelegramLink==="function"){
+    Telegram.WebApp.openTelegramLink(shareUrl);
+  }else{
+    window.open(shareUrl,"_blank","noopener");
+  }
+}
+
 document.getElementById("list").addEventListener("click",function(e){
   var b=e.target.closest("button[data-k]");if(!b)return;
-  var k=b.dataset.k,p=k.split("-"),it=MENU[p[0]].items[p[1]];
+  var k=b.dataset.k,p=k.split("-"),it=MENU[Number(p[0])].items[Number(p[1])];
   Q[k]=Math.max(0,Math.min(mx(it),(Q[k]||0)+Number(b.dataset.d)));
   if(it.g&&Q[k]>0)MENU.forEach(function(g,c){g.items.forEach(function(o,i){if(o.g===it.g&&key(c,i)!==k)Q[key(c,i)]=0})});
   render();
 });
-document.getElementById("rs").onclick=function(){Q={};document.getElementById("rc").className="";document.getElementById("ck").textContent="Показать чек";render()};
+document.getElementById("presets").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-preset]");if(b)applyPreset(b.dataset.preset);
+});
+document.querySelectorAll(".mode-btn").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.mode)})});
+document.getElementById("clearAll").onclick=function(){Q={};render();hideReceipt();showToast("Выбор очищен")};
+document.getElementById("rs").onclick=function(){Q={};customerName="";visitDate=localDate();document.getElementById("customer-name").value="";document.getElementById("visit-date").value=visitDate;render();hideReceipt();showToast("Расчёт сброшен")};
 document.getElementById("ck").onclick=function(){
-  var r=document.getElementById("rc"),open=r.className==="show";
-  r.className=open?"":"show";this.textContent=open?"Показать чек":"Скрыть чек";
-  if(!open){receipt();r.scrollIntoView({behavior:"smooth",block:"center"})}
+  var r=document.getElementById("rc");
+  if(r.classList.contains("show"))hideReceipt();else showReceipt();
 };
-try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor("#0a0910");Telegram.WebApp.setBackgroundColor("#0a0910")}catch(x){}}}catch(e){}
+document.getElementById("customer-name").addEventListener("input",function(){customerName=this.value;if(document.getElementById("rc").classList.contains("show"))receipt()});
+document.getElementById("visit-date").addEventListener("change",function(){visitDate=this.value;if(document.getElementById("rc").classList.contains("show"))receipt()});
+document.getElementById("copy-receipt").onclick=function(){var s=sums();if(s.lines.length)copyText(receiptText(s));else showToast("Сначала выберите услуги.")};
+document.getElementById("share-receipt").onclick=shareReceipt;
+
+document.getElementById("visit-date").value=visitDate;
+renderPresets();
+setMode("client");
+try{
+  if(window.Telegram&&Telegram.WebApp){
+    Telegram.WebApp.ready();Telegram.WebApp.expand();
+    try{Telegram.WebApp.setHeaderColor("#0b0a0d");Telegram.WebApp.setBackgroundColor("#0b0a0d")}catch(x){}
+  }
+}catch(e){}
 render();
 </script>
 </body>
