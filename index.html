@@ -17,12 +17,69 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  margin:0;min-height:100vh;background:
-  radial-gradient(ellipse at 85% -5%,rgba(156,124,255,.18),transparent 36%),
-  radial-gradient(ellipse at -10% 35%,rgba(103,75,163,.14),transparent 32%),var(--bg);
+  margin:0;min-height:100vh;position:relative;isolation:isolate;overflow-x:hidden;
+  background:
+  radial-gradient(ellipse at 85% -5%,rgba(156,124,255,.17),transparent 36%),
+  radial-gradient(ellipse at -10% 35%,rgba(103,75,163,.14),transparent 32%),
+  linear-gradient(145deg,#09090d 0%,#15131c 48%,#09090d 100%);
   color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   padding:0 0 calc(142px + env(safe-area-inset-bottom,0px));
 }
+body::before{
+  content:"";position:fixed;inset:-18% -22%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(245,247,255,.17) 0%,rgba(177,181,198,.07) 13%,transparent 29%),
+    radial-gradient(ellipse at 82% 35%,rgba(190,192,211,.15) 0%,rgba(156,124,255,.07) 15%,transparent 30%),
+    radial-gradient(ellipse at 54% 83%,rgba(232,235,245,.10) 0%,transparent 27%);
+  filter:blur(34px) saturate(125%);background-size:145% 145%,150% 150%,155% 155%;animation:liquid-drift 14s ease-in-out infinite alternate,liquid-gradient 19s ease-in-out infinite alternate;
+}
+body::after{
+  content:"";position:fixed;z-index:-1;pointer-events:none;
+  width:min(78vw,560px);height:min(78vw,560px);right:-23%;top:19%;
+  border-radius:41% 59% 55% 45% / 43% 41% 59% 57%;
+  background:linear-gradient(135deg,rgba(255,255,255,.15),rgba(176,178,197,.025) 35%,rgba(131,115,171,.14) 66%,rgba(255,255,255,.055));
+  border:1px solid rgba(238,240,255,.18);
+  box-shadow:inset 18px 20px 60px rgba(255,255,255,.07),inset -24px -28px 70px rgba(156,124,255,.10),0 0 90px rgba(207,211,228,.07);
+  backdrop-filter:blur(16px);opacity:.62;transform:rotate(-18deg);background-size:180% 180%;
+  animation:liquid-float 16s ease-in-out infinite alternate,liquid-sheen 12s ease-in-out infinite alternate;
+}
+.top,main,.contact-footer{position:relative;z-index:1}
+
+.top::before{
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  width:min(42vw,280px);height:min(42vw,280px);left:-9%;top:8%;
+  border-radius:58% 42% 63% 37% / 42% 57% 43% 58%;
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(214,218,232,.05) 40%,rgba(156,124,255,.10));
+  border:1px solid rgba(236,239,248,.16);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 70px rgba(220,225,241,.08);
+  backdrop-filter:blur(20px);
+  animation:liquid-orbit 12s ease-in-out infinite alternate,liquid-pulse 10s ease-in-out infinite alternate;
+}
+@keyframes liquid-orbit{
+  from{transform:translate3d(0,0,0) rotate(0deg) scale(1);border-radius:58% 42% 63% 37% / 42% 57% 43% 58%}
+  to{transform:translate3d(6%,10%,0) rotate(14deg) scale(1.08);border-radius:41% 59% 46% 54% / 61% 38% 62% 39%}
+}
+
+
+@keyframes liquid-gradient{
+  0%{background-position:12% 20%,88% 30%,48% 88%}
+  50%{background-position:28% 12%,72% 48%,58% 72%}
+  100%{background-position:18% 32%,82% 18%,42% 82%}
+}
+@keyframes liquid-sheen{
+  from{filter:brightness(1) saturate(1)}
+  to{filter:brightness(1.13) saturate(1.18)}
+}
+@keyframes liquid-pulse{
+  from{transform:translate3d(0,0,0) rotate(0deg) scale(1)}
+  to{transform:translate3d(5%,8%,0) rotate(12deg) scale(1.08)}
+}
+@media (prefers-reduced-motion: reduce){
+  body::before,body::after,.top::before{animation:none!important}
+}
+
+@keyframes liquid-drift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,2%,0) scale(1.04)}}
+@keyframes liquid-float{from{border-radius:41% 59% 55% 45% / 43% 41% 59% 57%;transform:translate3d(0,0,0) rotate(-18deg)}to{border-radius:58% 42% 44% 56% / 52% 58% 42% 48%;transform:translate3d(-3%,4%,0) rotate(-7deg)}}
 button,input{font:inherit}
 button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -32,7 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(31px,8vw,43px);line-height:1.04;font-weight:500;letter-spacing:-.035em;margin:19px 0 9px}
 h1 em{font-weight:400;color:var(--gold-2);font-style:italic}
 .lead{max-width:490px;color:var(--muted);font-size:14px;margin:0}
-.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:22px 0 0;padding:5px;border:1px solid var(--line);border-radius:16px;background:rgba(21,19,24,.82)}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:22px 0 0;padding:5px;border:1px solid var(--line);border-radius:16px;background:rgba(25,23,32,.72);backdrop-filter:blur(18px)}
 .mode-btn{border:0;border-radius:11px;background:transparent;color:var(--muted);padding:11px 9px;font-weight:650;font-size:13px;transition:background .22s,color .22s,transform .22s}
 .mode-btn.active{background:linear-gradient(135deg,#b596ff,#7b57e6);color:#f7f4ff;box-shadow:0 5px 16px rgba(156,124,255,.22)}
 main{max-width:760px;margin:0 auto;padding:0 14px}
@@ -41,24 +98,9 @@ main{max-width:760px;margin:0 auto;padding:0 14px}
 .kicker{display:block;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;margin-bottom:4px}
 h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;font-weight:500;margin:0}
 .section-note{font-size:11px;color:var(--muted);text-align:right;max-width:130px}
-.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.preset{
-  position:relative;text-align:left;min-width:0;padding:14px 13px 13px;border:1px solid var(--line);
-  border-radius:17px;background:linear-gradient(145deg,rgba(36,32,42,.96),rgba(21,19,24,.96));
-  box-shadow:0 8px 24px rgba(0,0,0,.13), 0 0 18px rgba(156,124,255,.06);transition:transform .18s,border-color .18s,background .18s;
-}
-.preset:active{transform:scale(.975)}
-.preset:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.preset .spark{display:block;color:var(--gold);font-size:14px;margin-bottom:8px}
-.preset strong{display:block;font-size:13px;line-height:1.25;font-weight:700}
-.preset small{display:block;min-height:31px;color:var(--muted);font-size:10px;line-height:1.35;margin-top:5px}
-.preset .preset-bottom{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px}
-.preset b{color:var(--gold-2);font-size:14px}
-.preset .apply{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:4px 8px}
-.preset-hint{margin:9px 4px 0;color:var(--muted);font-size:11px;line-height:1.4}
 .text-btn{border:0;background:transparent;color:var(--gold);font-size:12px;padding:7px 3px}
 .groups{display:grid;gap:10px}
-.group{border:1px solid var(--line);border-radius:17px;background:rgba(21,19,24,.93);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10)}
+.group{border:1px solid var(--line);border-radius:17px;background:rgba(25,23,32,.78);backdrop-filter:blur(18px);overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.035)}
 .group summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 15px;cursor:pointer;user-select:none}
 .group summary::-webkit-details-marker{display:none}
 .group-title{font-family:Georgia,"Times New Roman",serif;font-size:18px}
@@ -82,7 +124,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 .empty-note{padding:15px;color:var(--muted);font-size:12px}
 .receipt{
   display:none;margin:22px 0 6px;padding:17px;border:1px solid rgba(156,124,255,.34);
-  border-radius:20px;background:linear-gradient(150deg,#1d1920,#131116);box-shadow:var(--shadow);
+  border-radius:20px;background:linear-gradient(150deg,rgba(37,34,47,.88),rgba(17,16,23,.88));backdrop-filter:blur(22px);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.07);
   animation:rise .32s both;
 }
 .receipt.show{display:block}
@@ -102,7 +144,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 .receipt-total span{font-size:12px;color:var(--muted)}
 .receipt-total strong{font:500 27px/1 Georgia,"Times New Roman",serif;color:var(--gold-2)}
 .receipt-foot{color:var(--muted);font-size:10px;margin:8px 0 0}
-.receipt-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:14px}
+.receipt-actions{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px;margin-top:14px}
 .secondary,.share-btn{height:44px;border-radius:13px;padding:0 12px;font-size:12px;font-weight:700}
 .secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
 .share-btn{background:linear-gradient(135deg,#b596ff,#7b57e6);border:0;color:#f7f4ff}
@@ -117,6 +159,8 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 .bar-count{display:block;color:#817a83;font-size:10px;margin-top:2px}
 .total{font:500 26px/1 Georgia,"Times New Roman",serif;color:var(--gold-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar-actions{display:grid;grid-template-columns:.75fr 1.6fr;gap:8px}
+.bar-actions.client-mode{grid-template-columns:1fr}
+.checkout-btn[hidden]{display:none}
 .reset-btn,.checkout-btn{height:45px;border-radius:14px;font-size:12px;font-weight:700}
 .reset-btn{border:1px solid var(--line);background:transparent;color:var(--muted)}
 .checkout-btn{border:0;background:linear-gradient(135deg,#b596ff,#7b57e6);color:#f7f4ff;box-shadow:0 6px 18px rgba(156,124,255,.24)}
@@ -128,12 +172,64 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   box-shadow:var(--shadow);font-size:11px;text-align:center;transition:opacity .2s,transform .2s
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+.contact-footer{
+  max-width:760px;margin:30px auto 26px;padding:0 18px;
+  display:flex;justify-content:center;align-items:center;
+}
+.contact-link{
+  display:inline-flex;align-items:center;gap:10px;padding:10px 17px;
+  border:1px solid rgba(232,235,248,.22);border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(140,134,170,.055));
+  backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.18);
+  color:#eeedf6;text-decoration:none;font-size:12px;font-weight:700;
+  transition:transform .18s,border-color .18s,background .18s;
+}
+.contact-link:active{transform:scale(.97)}
+.telegram-icon{
+  width:31px;height:31px;border-radius:50%;display:grid;place-items:center;
+  color:#15141c;background:linear-gradient(145deg,#f1f2f7,#969aaa 70%,#dfe1e9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 12px rgba(255,255,255,.12);
+}
+.pin-overlay{
+  position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+  padding:22px;background:rgba(5,5,9,.72);backdrop-filter:blur(22px);
+}
+.pin-overlay[hidden]{display:none!important}
+.pin-card{
+  width:min(100%,360px);padding:26px 22px 22px;border-radius:25px;
+  border:1px solid rgba(225,228,242,.23);
+  background:linear-gradient(145deg,rgba(43,40,54,.96),rgba(19,18,26,.97));
+  box-shadow:0 24px 80px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);
+  text-align:center;animation:rise .24s both;
+}
+.pin-mark{
+  width:46px;height:46px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;
+  color:#e4dcff;font-size:22px;border:1px solid rgba(185,163,255,.38);
+  background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(156,124,255,.16));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 28px rgba(156,124,255,.14);
+}
+.pin-card h2{font-size:27px;margin:5px 0 8px}
+.pin-card p{color:var(--muted);font-size:12px;margin:0 0 17px}
+.pin-input{
+  width:100%;height:50px;border:1px solid rgba(210,205,230,.24);border-radius:14px;
+  background:rgba(8,8,13,.62);color:#f5f2ff;text-align:center;letter-spacing:.42em;
+  font-size:19px;font-weight:700;padding:0 14px;
+}
+.pin-input::placeholder{color:#777181;letter-spacing:.25em}
+.pin-error{min-height:18px!important;margin:8px 0 4px!important;color:#e3a5b2!important;font-size:11px!important}
+.pin-actions{display:grid;grid-template-columns:1fr 1.25fr;gap:9px;margin-top:12px}
+.pin-actions button{height:44px;border-radius:13px;font-size:12px;font-weight:750}
+.pin-cancel{border:1px solid var(--line);background:transparent;color:var(--muted)}
+.pin-submit{border:0;background:linear-gradient(135deg,#b596ff,#7b57e6);color:#f7f4ff}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after{animation:none!important}
+}
+
 @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:620px){
   .top{padding-left:24px;padding-right:24px}
   main{padding:0 24px}
-  .presets{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .preset{padding:15px}
 }
 @media(max-width:370px){
   .top{padding-left:14px;padding-right:14px}
@@ -143,18 +239,68 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   .qty-btn{width:31px;height:31px}
   .toggle-btn{min-width:76px;padding:0 8px}
   .fields{grid-template-columns:1fr}
-  .preset{padding:12px 10px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* Portfolio and extension photo gallery */
+.portfolio-intro{padding:0 15px 12px;color:var(--muted);font-size:11px;line-height:1.5}
+.portfolio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 12px 13px}
+.portfolio-thumb{
+  position:relative;display:block;width:100%;padding:0;overflow:hidden;
+  border:1px solid rgba(232,235,248,.16);border-radius:13px;
+  background:rgba(255,255,255,.035);cursor:zoom-in;aspect-ratio:1.18/1;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.portfolio-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s ease,filter .35s ease}
+.portfolio-thumb:active img{transform:scale(1.035);filter:brightness(1.08)}
+.portfolio-index{
+  position:absolute;right:7px;bottom:7px;padding:4px 7px;border-radius:999px;
+  color:#f4f0ff;background:rgba(12,10,18,.62);border:1px solid rgba(255,255,255,.16);
+  font-size:9px;letter-spacing:.08em;backdrop-filter:blur(8px)
+}
+.extension-guide{padding:12px 14px 14px;border-top:1px solid rgba(156,124,255,.12)}
+.extension-guide-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.extension-guide-title{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d9ceff}
+.extension-guide-hint{font-size:10px;color:var(--muted)}
+.extension-image-button{
+  display:block;width:100%;padding:8px;border:1px solid rgba(232,235,248,.16);
+  border-radius:14px;background:rgba(255,255,255,.035);cursor:zoom-in
+}
+.extension-image-button img{
+  display:block;width:100%;max-height:430px;object-fit:contain;object-position:center;
+  border-radius:9px
+}
+.gallery-lightbox{
+  position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;padding:22px;
+  background:rgba(5,4,10,.94);backdrop-filter:blur(22px);
+}
+.gallery-lightbox[hidden]{display:none!important}
+.gallery-lightbox img{
+  display:block;max-width:min(100%,900px);max-height:82vh;width:auto;height:auto;
+  object-fit:contain;border-radius:15px;box-shadow:0 18px 70px rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.14)
+}
+.gallery-lightbox-caption{color:#d9d2e8;font-size:12px;text-align:center}
+.gallery-lightbox-close{
+  position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;
+  width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(255,255,255,.10);color:#fff;font-size:25px;line-height:1;
+  display:grid;place-items:center
+}
+@media(min-width:620px){
+  .portfolio-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><span class="brand-mark">✦</span><span>NAIL STUDIO · CALCULATOR</span></div>
-  <h1>Красота<br><em>в деталях.</em></h1>
+  <div class="brand"><span class="brand-mark">✦</span><span>wwwmrm.nails</span></div>
+  <h1>SWAG <em>ONLY</em></h1>
   <p class="lead" id="intro">Соберите желаемые услуги и узнайте предварительную стоимость. Финальную сумму мастер подтвердит после консультации.</p>
   <div class="mode-switch" role="group" aria-label="Режим калькулятора">
     <button class="mode-btn active" type="button" data-mode="client">Я клиент</button>
@@ -163,15 +309,6 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 </header>
 
 <main>
-  <section class="section" aria-labelledby="preset-title">
-    <div class="section-head">
-      <div><span class="kicker">БЫСТРЫЙ ВЫБОР</span><h2 id="preset-title">Готовые комплекты</h2></div>
-      <span class="section-note">Популярные сочетания услуг</span>
-    </div>
-    <div class="presets" id="presets"></div>
-    <p class="preset-hint">Комплект заменяет выбранные маникюр, наращивание и дизайн. Снятие и дополнительные услуги сохраняются.</p>
-  </section>
-
   <section class="section" aria-labelledby="services-title">
     <div class="section-head">
       <div><span class="kicker">КОНСТРУКТОР УСЛУГ</span><h2 id="services-title">Собери свой набор</h2></div>
@@ -180,7 +317,7 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
     <div id="list" class="groups"></div>
   </section>
 
-  <section id="rc" class="receipt" aria-live="polite">
+  <section id="rc" class="receipt" aria-live="polite" hidden>
     <div class="receipt-head">
       <div><span class="kicker">ВАШ РАСЧЁТ</span><h2 id="receipt-title">Предварительный чек</h2></div>
       <span class="receipt-stamp">Nail<br>calculator</span>
@@ -194,10 +331,24 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
     <p class="receipt-foot" id="receipt-foot">Расчёт предварительный. Итоговую стоимость мастер подтвердит после консультации.</p>
     <div class="receipt-actions">
       <button class="secondary" type="button" id="copy-receipt">Скопировать</button>
+      <button class="secondary" type="button" id="save-receipt-png">Сохранить PNG</button>
       <button class="share-btn" type="button" id="share-receipt">Поделиться чеком ↗</button>
     </div>
   </section>
 </main>
+
+
+<footer class="contact-footer">
+  <a class="contact-link" id="booking-link" href="https://t.me/wwwmrmmm" aria-label="Для записи — открыть Telegram">
+    <span class="telegram-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21.7 4.4 18.5 19.5c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.1l-4.9-1.5c-1.1-.3-1.1-1 .2-1.5L20.4 3c.9-.3 1.7.2 1.3 1.4Z"/>
+      </svg>
+    </span>
+    <span>записаться на маник</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+</footer>
 
 <div class="bar">
   <div class="bar-inner">
@@ -211,11 +362,44 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
     </div>
   </div>
 </div>
+
+<div class="pin-overlay" id="pin-overlay" hidden>
+  <div class="pin-card" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="pin-mark" aria-hidden="true">✦</div>
+    <span class="kicker">ДОСТУП МАСТЕРА</span>
+    <h2 id="pin-title">Только для Светочки</h2>
+    <p>Введите PIN-код, чтобы открыть режим мастера.</p>
+    <form id="pin-form">
+      <input class="pin-input" id="master-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="••••••••" aria-label="PIN-код мастера">
+      <p class="pin-error" id="pin-error" role="alert" aria-live="polite"></p>
+      <div class="pin-actions">
+        <button class="pin-cancel" type="button" id="pin-cancel">Отмена</button>
+        <button class="pin-submit" type="submit">Войти</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div class="gallery-lightbox" id="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+  <button class="gallery-lightbox-close" id="gallery-lightbox-close" type="button" aria-label="Закрыть">×</button>
+  <img id="gallery-lightbox-image" alt="">
+  <div class="gallery-lightbox-caption" id="gallery-lightbox-caption"></div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ===== ПРАЙС: здесь меняются услуги и цены =====
 var CUR = "₽";
+var WORKS = [
+ {src:"assets/work-01.webp",alt:"Серебристый маникюр с блёстками"},
+ {src:"assets/work-02.webp",alt:"Белый маникюр с художественной росписью"},
+ {src:"assets/work-03.webp",alt:"Бордовый маникюр со звёздами"},
+ {src:"assets/work-04.webp",alt:"Нюдовый маникюр с чёрным френчем"},
+ {src:"assets/work-05.webp",alt:"Белый маникюр с рисунком вишен"},
+ {src:"assets/work-06.webp",alt:"Серебристый маникюр с объёмным дизайном"}
+];
 var MENU = [
  {title:"Снятие покрытия",items:[
   {n:"Чужое",p:200,t:"fixed",g:"s"},
@@ -257,13 +441,253 @@ var customerName = "";
 var visitDate = localDate();
 var toastTimer = null;
 
-var PRESETS = [
-  {id:"strength-french",title:"Укрепление + френч",desc:"Комбинированный маникюр и френч на 10 ногтей",items:[{c:1,i:1,q:1},{c:3,i:1,q:10}]},
-  {id:"strength-art",title:"Укрепление + френч + роспись",desc:"Френч на 10 ногтей и роспись на 2 ногтях",items:[{c:1,i:1,q:1},{c:3,i:1,q:10},{c:3,i:5,q:2}]},
-  {id:"extension-s",title:"Наращивание S–L + френч",desc:"Наращивание и френч на 10 ногтей",items:[{c:2,i:0,q:1},{c:3,i:1,q:10}]},
-  {id:"extension-xl",title:"Наращивание XL–3XL + френч",desc:"Длинные формы и френч на 10 ногтей",items:[{c:2,i:1,q:1},{c:3,i:1,q:10}]},
-  {id:"hygienic",title:"Гигиенический маникюр",desc:"Маникюр без покрытия",items:[{c:1,i:0,q:1}]}
-];
+var MASTER_PIN_HASH = "9611e63b1c96e969ca28ac2bf0202560dea48284ec822a4d946b67725beb82ff";
+function openMasterPin(){
+  var overlay=document.getElementById("pin-overlay");
+  var input=document.getElementById("master-pin");
+  document.getElementById("pin-error").textContent="";
+  input.value="";
+  overlay.hidden=false;
+  setTimeout(function(){input.focus()},80);
+}
+function closeMasterPin(){
+  document.getElementById("pin-overlay").hidden=true;
+  document.getElementById("pin-error").textContent="";
+}
+async function checkMasterPin(value){
+  if(!window.crypto||!crypto.subtle||!window.TextEncoder)return false;
+  var bytes=new TextEncoder().encode(value);
+  var digest=await crypto.subtle.digest("SHA-256",bytes);
+  var hash=Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+  return hash===MASTER_PIN_HASH;
+}
+
+function wrapCanvasText(ctx,text,maxWidth){
+  var words=String(text).split(" ");
+  var lines=[];var line="";
+  for(var i=0;i<words.length;i++){
+    var test=line?line+" "+words[i]:words[i];
+    if(ctx.measureText(test).width>maxWidth && line){
+      lines.push(line);line=words[i];
+    }else{
+      line=test;
+    }
+  }
+  if(line)lines.push(line);
+  return lines.length?lines:[""];
+}
+function fileSafeName(v){
+  return String(v||"").trim().replace(/[^\p{L}\p{N}_-]+/gu,"_").replace(/^_+|_+$/g,"") || "chek";
+}
+function saveCanvas(canvas,filename){
+  var link=document.createElement("a");
+  link.href=canvas.toDataURL("image/png");
+  link.download=filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+function drawRoundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function saveReceiptPng(){
+  if(MODE!=="master"){showToast("PNG доступен только в режиме мастера");return}
+  var s=sums();
+  if(!s.lines.length){showToast("Сначала выберите услуги.");return}
+
+  var client=(customerName||"").trim()||"Не указано";
+  var dateTxt=visitDate?dateRu(visitDate):"—";
+  var rows=s.lines.map(function(l){
+    return {name:l.n+(l.t==="fixed"?"":" × "+l.q),price:money(l.s)};
+  });
+
+  // Чек рисуется в высоком разрешении, а размеры ниже заданы в CSS-пикселях.
+  var scale=2, width=760, outer=22, cardPad=28;
+  var cardW=width-outer*2;
+  var innerW=cardW-cardPad*2;
+  var priceW=142, gap=16, serviceW=innerW-priceW-gap;
+  var measure=document.createElement("canvas").getContext("2d");
+
+  function getLines(text,font,maxWidth){
+    measure.font=font;
+    return wrapCanvasText(measure,String(text),maxWidth);
+  }
+
+  var metaW=(innerW-14)/2;
+  var metaBlocks=[
+    {label:"КЛИЕНТ",value:client},
+    {label:"ДАТА ЗАПИСИ",value:dateTxt}
+  ];
+  metaBlocks.forEach(function(b){
+    b.lines=getLines(b.value,'700 18px Inter, Arial, sans-serif',metaW-32);
+    b.height=52+b.lines.length*24;
+  });
+  var metaH=Math.max(metaBlocks[0].height,metaBlocks[1].height);
+
+  var serviceRows=rows.map(function(r){
+    var lines=getLines(r.name,'500 18px Inter, Arial, sans-serif',serviceW);
+    return {lines:lines,price:r.price,height:Math.max(26,lines.length*25)};
+  });
+
+  // Точная высота рассчитывается по количеству строк — нижняя часть чека не обрежется.
+  var cursor=outer+cardPad;
+  cursor+=22+10+48+8+24+24; // бренд, заголовок, подзаголовок и отступ
+  cursor+=metaH+24;
+  cursor+=18; // отступ после разделителя
+  serviceRows.forEach(function(r){cursor+=r.height+18});
+  cursor+=22+56; // разделитель и блок итога
+  var height=Math.ceil(cursor+cardPad+outer);
+
+  var canvas=document.createElement("canvas");
+  canvas.width=width*scale;
+  canvas.height=height*scale;
+  var ctx=canvas.getContext("2d");
+  ctx.scale(scale,scale);
+  ctx.textBaseline="top";
+
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function divider(y){
+    ctx.strokeStyle="rgba(216,209,244,.18)";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(outer+cardPad,y);
+    ctx.lineTo(width-outer-cardPad,y);
+    ctx.stroke();
+  }
+
+  // Фон с мягкими серебряно-фиолетовыми свечениями.
+  var bg=ctx.createLinearGradient(0,0,width,height);
+  bg.addColorStop(0,"#09080f");
+  bg.addColorStop(.48,"#171321");
+  bg.addColorStop(1,"#0a0911");
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,width,height);
+
+  var glow1=ctx.createRadialGradient(135,125,8,135,125,190);
+  glow1.addColorStop(0,"rgba(255,255,255,.16)");
+  glow1.addColorStop(.38,"rgba(199,204,224,.09)");
+  glow1.addColorStop(.72,"rgba(156,124,255,.10)");
+  glow1.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=glow1;
+  ctx.beginPath();ctx.ellipse(135,125,190,145,.2,0,Math.PI*2);ctx.fill();
+
+  var glow2=ctx.createRadialGradient(width-130,height-120,8,width-130,height-120,200);
+  glow2.addColorStop(0,"rgba(222,224,240,.12)");
+  glow2.addColorStop(.48,"rgba(156,124,255,.10)");
+  glow2.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=glow2;
+  ctx.beginPath();ctx.ellipse(width-130,height-120,200,145,-.3,0,Math.PI*2);ctx.fill();
+
+  // Стеклянная карточка.
+  var cardX=outer,cardY=outer,cardH=height-outer*2;
+  roundRect(cardX,cardY,cardW,cardH,26);
+  ctx.fillStyle="rgba(25,21,35,.88)";
+  ctx.fill();
+  ctx.strokeStyle="rgba(232,236,248,.20)";
+  ctx.lineWidth=1.2;
+  ctx.stroke();
+
+  ctx.save();
+  roundRect(cardX,cardY,cardW,178,26);
+  ctx.clip();
+  var gloss=ctx.createLinearGradient(0,cardY,0,cardY+178);
+  gloss.addColorStop(0,"rgba(255,255,255,.13)");
+  gloss.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=gloss;
+  ctx.fillRect(cardX,cardY,cardW,178);
+  ctx.restore();
+
+  var x=cardX+cardPad;
+  cursor=cardY+cardPad;
+
+  // Шапка чека.
+  ctx.fillStyle="#d8cbff";
+  ctx.font='700 18px Inter, Arial, sans-serif';
+  ctx.fillText("wwwmrm.nails",x,cursor);
+  cursor+=32;
+
+  ctx.fillStyle="#f5f2ff";
+  ctx.font='800 40px Inter, Arial, sans-serif';
+  ctx.fillText("SWAG ONLY",x,cursor);
+  cursor+=52;
+
+  ctx.fillStyle="#aaa2bc";
+  ctx.font='500 19px Inter, Arial, sans-serif';
+  ctx.fillText("Расчёт для клиента",x,cursor);
+  cursor+=40;
+
+  // Имя и дата в двух одинаковых аккуратных карточках.
+  metaBlocks.forEach(function(b,i){
+    var bx=x+i*(metaW+14),by=cursor;
+    roundRect(bx,by,metaW,metaH,16);
+    ctx.fillStyle="rgba(255,255,255,.045)";
+    ctx.fill();
+    ctx.strokeStyle="rgba(231,236,249,.12)";
+    ctx.lineWidth=1;
+    ctx.stroke();
+
+    ctx.fillStyle="#9690a8";
+    ctx.font='700 12px Inter, Arial, sans-serif';
+    ctx.fillText(b.label,bx+16,by+13);
+
+    ctx.fillStyle="#f5f2ff";
+    ctx.font='700 18px Inter, Arial, sans-serif';
+    b.lines.forEach(function(line,j){
+      ctx.fillText(line,bx+16,by+38+j*24);
+    });
+  });
+  cursor+=metaH+24;
+
+  divider(cursor);
+  cursor+=18;
+
+  // Услуги и цены: цена выровнена по правому краю, строки не пересекаются.
+  serviceRows.forEach(function(r){
+    ctx.fillStyle="#f0ecff";
+    ctx.font='500 18px Inter, Arial, sans-serif';
+    r.lines.forEach(function(line,j){
+      ctx.fillText(line,x,cursor+j*25);
+    });
+
+    ctx.fillStyle="#d9cdff";
+    ctx.font='800 18px Inter, Arial, sans-serif';
+    ctx.textAlign="right";
+    ctx.fillText(r.price,width-outer-cardPad,cursor+Math.max(0,(r.height-22)/2));
+    ctx.textAlign="left";
+    cursor+=r.height+18;
+  });
+
+  divider(cursor);
+  cursor+=22;
+
+  ctx.fillStyle="#9690a8";
+  ctx.font='700 14px Inter, Arial, sans-serif';
+  ctx.fillText("ИТОГО",x,cursor+12);
+
+  ctx.fillStyle="#faf7ff";
+  ctx.font='800 34px Inter, Arial, sans-serif';
+  ctx.textAlign="right";
+  ctx.fillText(money(s.total),width-outer-cardPad,cursor);
+  ctx.textAlign="left";
+  cursor+=56;
+
+  saveCanvas(canvas,"wwwmrm_receipt_"+fileSafeName(customerName||dateTxt)+".png");
+  showToast("Чек сохранён в PNG");
+}
 
 function localDate(){
   var d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");
@@ -302,27 +726,37 @@ function sums(){
   })});
   return {total:total,lines:lines};
 }
-function presetPrice(p){
-  return p.items.reduce(function(sum,x){return sum+MENU[x.c].items[x.i].p*x.q},0);
-}
-function renderPresets(){
-  var h="";
-  PRESETS.forEach(function(p){
-    h+='<button type="button" class="preset" data-preset="'+p.id+'"><span class="spark">✦</span><strong>'+esc(p.title)+'</strong><small>'+esc(p.desc)+'</small><span class="preset-bottom"><b>'+money(presetPrice(p))+'</b><span class="apply">Применить</span></span></button>';
-  });
-  document.getElementById("presets").innerHTML=h;
-}
 function render(){
-  var h="";
+  var listEl=document.getElementById("list");
+  // Сохраняем состояние гармошек до перерисовки списка,
+  // чтобы нажатия +/− не сворачивали открытую категорию.
+  var previousGroups=Array.from(listEl.querySelectorAll("details.service-group"));
+  var previousPortfolio=listEl.querySelector("details.portfolio-group");
+  var portfolioOpen=previousPortfolio ? previousPortfolio.open : false;
+  var openStates=previousGroups.length
+    ? previousGroups.map(function(group){return group.open})
+    : MENU.map(function(g,c){return c<2});
+
+  var h='<details class="group portfolio-group" '+(portfolioOpen?'open':'')+'><summary><span class="group-title">Мои работы</span><span class="group-meta">6 фото <span class="chev">⌄</span></span></summary>';
+  h+='<div class="portfolio-intro">Немного вдохновения — реальные работы Светочки.</div><div class="portfolio-grid">';
+  WORKS.forEach(function(work,index){
+    h+='<button type="button" class="portfolio-thumb gallery-open" data-full="'+work.src+'" data-caption="'+esc(work.alt)+'" aria-label="Открыть фотографию '+(index+1)+'"><img src="'+work.src+'" alt="'+esc(work.alt)+'" loading="lazy"><span class="portfolio-index">'+String(index+1).padStart(2,"0")+'</span></button>';
+  });
+  h+='</div></details>';
+
   MENU.forEach(function(g,c){
     var activeCount=0;
     g.items.forEach(function(it,i){if(Q[key(c,i)]>0)activeCount++});
-    h+='<details class="group" '+(c<2?'open':'')+'><summary><span class="group-title">'+esc(g.title)+'</span><span class="group-meta">'+(activeCount?activeCount+" выбрано · ":"")+'<span class="chev">⌄</span></span></summary>';
+    h+='<details class="group service-group" '+(openStates[c]?'open':'')+'><summary><span class="group-title">'+esc(g.title)+'</span><span class="group-meta">'+(activeCount?activeCount+" выбрано · ":"")+'<span class="chev">⌄</span></span></summary>';
     if(g.note)h+='<div class="group-note">'+esc(g.note)+'</div>';
+    if(g.title==="Наращивание"){
+      h+='<div class="extension-guide"><div class="extension-guide-head"><span class="extension-guide-title">Подбор длины</span><span class="extension-guide-hint">S · M · L · XL · 3XL</span></div>';
+      h+='<button type="button" class="extension-image-button gallery-open" data-full="assets/nail-length-guide.webp" data-caption="Размерная сетка длины ногтей S–3XL" aria-label="Открыть размерную сетку длины ногтей"><img src="assets/nail-length-guide.webp" alt="Размерная сетка длины ногтей от S до 3XL" loading="lazy"></button></div>';
+    }
     h+='<div class="rows">';
     g.items.forEach(function(it,i){
       var k=key(c,i),q=Q[k]||0;
-      var sub=it.t==="pct"?("+"+it.p+"% к маникюру, наращиванию и дизайну"):(it.p===0?"бесплатно":money(it.p)+(LBL[it.t]?" "+LBL[it.t]:""));
+      var sub=it.t==="pct"?("+"+it.p+"% к стоимости маникюра с дизайном"):(it.p===0?"бесплатно":money(it.p)+(LBL[it.t]?" "+LBL[it.t]:""));
       if(q>0&&!tog(it))sub+=" · всего "+money(it.p*q);
       h+='<div class="row'+(q?' on':'')+'"><div class="nm"><b>'+esc(it.n)+'</b><small>'+esc(sub)+'</small></div><div class="ctl">';
       if(tog(it)){
@@ -334,49 +768,54 @@ function render(){
     });
     h+='</div></details>';
   });
-  document.getElementById("list").innerHTML=h;
+  listEl.innerHTML=h;
   updateTotals();
-  if(document.getElementById("rc").classList.contains("show"))receipt();
+  if(MODE==="master"&&document.getElementById("rc").classList.contains("show"))receipt();
 }
 function updateTotals(){
   var s=sums();
   document.getElementById("tot").textContent=money(s.total);
   document.getElementById("cnt").textContent=s.lines.length?("Выбрано позиций: "+s.lines.length):"Пока ничего не выбрано";
 }
-function applyPreset(id){
-  var p=PRESETS.find(function(x){return x.id===id});if(!p)return;
-  // Preset replaces manicure, extension and design choices; removal and extras remain.
-  [1,2,3].forEach(function(c){MENU[c].items.forEach(function(it,i){Q[key(c,i)]=0})});
-  p.items.forEach(function(x){Q[key(x.c,x.i)]=x.q});
-  render();showToast("Комплект применён. Снятие и доп. услуги сохранены.");
-}
 function setMode(mode){
   MODE=mode;
   document.querySelectorAll(".mode-btn").forEach(function(b){b.classList.toggle("active",b.dataset.mode===mode)});
   var master=mode==="master";
+  var rc=document.getElementById("rc");
+  var actions=document.querySelector(".bar-actions");
+  var checkout=document.getElementById("ck");
+
   document.getElementById("intro").textContent=master
     ?"Соберите услуги для клиента, укажите имя и дату, затем отправьте готовый расчёт."
-    :"Соберите желаемые услуги и узнайте предварительную стоимость. Финальную сумму мастер подтвердит после консультации.";
-  document.getElementById("person-label").textContent=master?"Имя клиента · необязательно":"Ваше имя · необязательно";
-  document.getElementById("customer-name").placeholder=master?"Например, Анна":"Как к вам обращаться";
-  document.getElementById("date-label").textContent=master?"Дата расчёта / записи":"Желаемая дата";
-  document.getElementById("receipt-title").textContent=master?"Расчёт для клиента":"Предварительный чек";
-  document.getElementById("receipt-foot").textContent=master
-    ?"Расчёт подготовлен мастером. Финальная стоимость может измениться после согласования дизайна и длины."
-    :"Расчёт предварительный. Итоговую стоимость мастер подтвердит после консультации.";
-  document.getElementById("ck").innerHTML=(master?"Оформить расчёт":"Посмотреть расчёт")+' <span>↗</span>';
-  if(document.getElementById("rc").classList.contains("show"))receipt();
+    :"Выберите нужные услуги и посмотрите на стоимость вашего маникюра.";
+
+  rc.hidden=!master;
+  actions.classList.toggle("client-mode",!master);
+  checkout.hidden=!master;
+  document.getElementById("rs").textContent=master?"Сбросить":"Очистить выбор";
+
+  document.getElementById("person-label").textContent="Имя клиента · необязательно";
+  document.getElementById("customer-name").placeholder="Например, Анна";
+  document.getElementById("date-label").textContent="Дата расчёта / записи";
+  document.getElementById("receipt-title").textContent="Расчёт для клиента";
+  document.getElementById("receipt-foot").textContent=
+    "Расчёт подготовлен мастером. Финальная стоимость может измениться после согласования дизайна и длины.";
+
+  if(!master){
+    hideReceipt();
+  }else if(rc.classList.contains("show")){
+    receipt();
+  }
 }
 function receiptText(s){
-  var head=MODE==="master"?"💅 Расчёт стоимости маникюра":"💅 Предварительный расчёт стоимости маникюра";
+  var lines=["💅 Расчёт стоимости маникюра"];
   var name=customerName.trim();
-  var lines=[head];
-  if(name)lines.push((MODE==="master"?"Клиент: ":"Имя: ")+name);
-  if(visitDate)lines.push((MODE==="master"?"Дата: ":"Желаемая дата: ")+dateRu(visitDate));
+  if(name)lines.push("Клиент: "+name);
+  if(visitDate)lines.push("Дата: "+dateRu(visitDate));
   lines.push("");
   s.lines.forEach(function(l){lines.push(l.n+(l.t==="fixed"?"":" × "+l.q)+" — "+money(l.s))});
   lines.push("");lines.push("Итого: "+money(s.total));
-  lines.push(MODE==="master"?"Расчёт предварительный, финальная стоимость согласуется с клиентом.":"Стоимость предварительная, её подтвердит мастер.");
+  lines.push("Расчёт предварительный, финальная стоимость согласуется с клиентом.");
   return lines.join("\n");
 }
 function receipt(){
@@ -394,6 +833,7 @@ function receipt(){
   document.getElementById("receipt-total").textContent=money(s.total);
 }
 function showReceipt(){
+  if(MODE!=="master")return;
   var s=sums();
   if(!s.lines.length){showToast("Сначала выберите услуги или готовый комплект.");return}
   var r=document.getElementById("rc");
@@ -417,6 +857,7 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 function shareReceipt(){
+  if(MODE!=="master")return;
   var s=sums();if(!s.lines.length){showToast("Сначала выберите услуги.");return}
   var txt=receiptText(s);
   var shareUrl="https://t.me/share/url?url="+encodeURIComponent("https://sanseinosora.github.io/nail_calc/")+"&text="+encodeURIComponent(txt);
@@ -434,23 +875,85 @@ document.getElementById("list").addEventListener("click",function(e){
   if(it.g&&Q[k]>0)MENU.forEach(function(g,c){g.items.forEach(function(o,i){if(o.g===it.g&&key(c,i)!==k)Q[key(c,i)]=0})});
   render();
 });
-document.getElementById("presets").addEventListener("click",function(e){
-  var b=e.target.closest("button[data-preset]");if(b)applyPreset(b.dataset.preset);
+document.getElementById("list").addEventListener("click",function(e){
+  var thumb=e.target.closest(".gallery-open");
+  if(!thumb)return;
+  var overlay=document.getElementById("gallery-lightbox");
+  var image=document.getElementById("gallery-lightbox-image");
+  image.src=thumb.dataset.full;
+  image.alt=thumb.dataset.caption||"Фотография работы";
+  document.getElementById("gallery-lightbox-caption").textContent=thumb.dataset.caption||"";
+  overlay.hidden=false;
 });
-document.querySelectorAll(".mode-btn").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.mode)})});
+function closeGalleryLightbox(){
+  var overlay=document.getElementById("gallery-lightbox");
+  overlay.hidden=true;
+  document.getElementById("gallery-lightbox-image").removeAttribute("src");
+}
+document.getElementById("gallery-lightbox-close").addEventListener("click",closeGalleryLightbox);
+document.getElementById("gallery-lightbox").addEventListener("click",function(e){
+  if(e.target===this)closeGalleryLightbox();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape")closeGalleryLightbox();
+});
+document.querySelectorAll(".mode-btn").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(b.dataset.mode==="master"){
+      openMasterPin();
+    }else{
+      closeMasterPin();
+      setMode("client");
+    }
+  });
+});
+document.getElementById("pin-cancel").addEventListener("click",closeMasterPin);
+document.getElementById("pin-overlay").addEventListener("click",function(e){
+  if(e.target===this)closeMasterPin();
+});
+document.getElementById("pin-form").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var input=document.getElementById("master-pin");
+  var error=document.getElementById("pin-error");
+  var submit=this.querySelector(".pin-submit");
+  submit.disabled=true;
+  submit.textContent="Проверяем…";
+  try{
+    if(await checkMasterPin(input.value)){
+      closeMasterPin();
+      setMode("master");
+      showToast("Режим мастера открыт");
+    }else{
+      error.textContent="Неверный PIN-код. Попробуйте ещё раз.";
+      input.value="";
+      input.focus();
+    }
+  }catch(err){
+    error.textContent="Не удалось проверить код. Откройте приложение через Telegram.";
+  }finally{
+    submit.disabled=false;
+    submit.textContent="Войти";
+  }
+});
 document.getElementById("clearAll").onclick=function(){Q={};render();hideReceipt();showToast("Выбор очищен")};
 document.getElementById("rs").onclick=function(){Q={};customerName="";visitDate=localDate();document.getElementById("customer-name").value="";document.getElementById("visit-date").value=visitDate;render();hideReceipt();showToast("Расчёт сброшен")};
 document.getElementById("ck").onclick=function(){
   var r=document.getElementById("rc");
   if(r.classList.contains("show"))hideReceipt();else showReceipt();
 };
-document.getElementById("customer-name").addEventListener("input",function(){customerName=this.value;if(document.getElementById("rc").classList.contains("show"))receipt()});
-document.getElementById("visit-date").addEventListener("change",function(){visitDate=this.value;if(document.getElementById("rc").classList.contains("show"))receipt()});
+document.getElementById("customer-name").addEventListener("input",function(){customerName=this.value;if(MODE==="master"&&document.getElementById("rc").classList.contains("show"))receipt()});
+document.getElementById("visit-date").addEventListener("change",function(){visitDate=this.value;if(MODE==="master"&&document.getElementById("rc").classList.contains("show"))receipt()});
 document.getElementById("copy-receipt").onclick=function(){var s=sums();if(s.lines.length)copyText(receiptText(s));else showToast("Сначала выберите услуги.")};
+document.getElementById("save-receipt-png").onclick=saveReceiptPng;
 document.getElementById("share-receipt").onclick=shareReceipt;
+document.getElementById("booking-link").addEventListener("click",function(e){
+  if(window.Telegram&&Telegram.WebApp&&typeof Telegram.WebApp.openTelegramLink==="function"){
+    e.preventDefault();
+    Telegram.WebApp.openTelegramLink("https://t.me/wwwmrmmm");
+  }
+});
 
 document.getElementById("visit-date").value=visitDate;
-renderPresets();
 setMode("client");
 try{
   if(window.Telegram&&Telegram.WebApp){
