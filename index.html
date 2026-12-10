@@ -337,39 +337,33 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
 }
 
 
-/* Mobile PNG receipt fallback: preview with long-press/save option. */
+/* Full-screen receipt preview for screenshots inside Telegram Mini App. */
 .receipt-preview{
-  position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;
-  padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));
-  background:rgba(5,4,10,.96);
+  position:fixed;inset:0;z-index:160;display:flex;align-items:stretch;justify-content:center;
+  width:100%;height:100vh;height:100dvh;box-sizing:border-box;overflow-y:auto;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));
+  background:#08070d;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
 }
 .receipt-preview[hidden]{display:none!important}
 .receipt-preview-card{
-  width:min(100%,520px);max-height:100%;display:flex;flex-direction:column;align-items:center;
-  gap:12px;padding:16px;border:1px solid rgba(232,235,248,.18);border-radius:20px;
-  background:linear-gradient(145deg,rgba(35,29,48,.98),rgba(17,15,24,.98));
-  box-shadow:0 20px 70px rgba(0,0,0,.48);overflow:auto;
+  width:min(100%,560px);min-height:100%;margin:auto;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;gap:10px;padding:8px 0 12px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;
 }
-.receipt-preview-title{font-size:15px;font-weight:700;color:#f5f2ff}
-.receipt-preview-help{font-size:12px;line-height:1.5;color:#aaa2bc;text-align:center}
+.receipt-preview-head{
+  width:100%;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.receipt-preview-title{font-size:14px;font-weight:700;color:#f5f2ff;letter-spacing:.01em}
+.receipt-preview-help{font-size:12px;line-height:1.45;color:#aaa2bc;text-align:center;max-width:340px}
 .receipt-preview-image{
-  display:block;max-width:100%;max-height:58vh;width:auto;height:auto;object-fit:contain;
-  border-radius:12px;border:1px solid rgba(232,235,248,.16);touch-action:pan-y;
-}
-.receipt-preview-actions{width:100%;display:flex;gap:8px}
-.receipt-preview-actions button{
-  flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;
-  border-radius:12px;text-decoration:none;font:600 12px Inter,Arial,sans-serif;
-  padding:0 10px;cursor:pointer;
-}
-.receipt-preview-share{
-  color:#fff;background:linear-gradient(135deg,#a987ff,#7953e8);border:0;
-}
-.receipt-preview-open{
-  color:#e8e2f5;background:rgba(255,255,255,.07);border:1px solid rgba(232,235,248,.16);
+  display:block;width:auto;height:auto;max-width:100%;max-height:calc(100dvh - 128px);
+  object-fit:contain;border:0;border-radius:10px;touch-action:pan-y;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:default;
 }
 .receipt-preview-close{
-  color:#e8e2f5;background:rgba(255,255,255,.07);border:1px solid rgba(232,235,248,.16);
+  flex:0 0 auto;min-width:72px;min-height:36px;padding:0 12px;border-radius:999px;
+  color:#eee8ff;background:rgba(255,255,255,.09);
+  border:1px solid rgba(232,235,248,.18);font:600 12px Inter,Arial,sans-serif;
 }
 
 </style>
@@ -465,18 +459,14 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   <div class="gallery-lightbox-caption" id="gallery-lightbox-caption"></div>
 </div>
 
-<div class="receipt-preview" id="receipt-preview" hidden role="dialog" aria-modal="true" aria-label="Сохранение PNG-чека">
+<div class="receipt-preview" id="receipt-preview" hidden role="dialog" aria-modal="true" aria-label="Чек на весь экран">
   <div class="receipt-preview-card">
-    <div class="receipt-preview-title">Чек готов 💜</div>
-    <div class="receipt-preview-help">Нажми «Поделиться PNG» и выбери, куда сохранить файл. Если системное меню недоступно, нажми и удерживай изображение или открой его отдельно.</div>
-    <img class="receipt-preview-image" id="receipt-preview-image" alt="PNG-чек wwwmrm.nails">
-    <div class="receipt-preview-actions">
-      <button class="receipt-preview-share" id="receipt-preview-share" type="button">Поделиться PNG</button>
-      <button class="receipt-preview-open" id="receipt-preview-open" type="button">Открыть отдельно</button>
-    </div>
-    <div class="receipt-preview-actions">
+    <div class="receipt-preview-head">
+      <div class="receipt-preview-title">Чек готов 💜</div>
       <button class="receipt-preview-close" id="receipt-preview-close" type="button">Закрыть</button>
     </div>
+    <div class="receipt-preview-help">Сделай скриншот экрана, чтобы сохранить чек в галерею телефона.</div>
+    <img class="receipt-preview-image" id="receipt-preview-image" alt="PNG-чек wwwmrm.nails">
   </div>
 </div>
 
@@ -573,8 +563,6 @@ function fileSafeName(v){
   return String(v||"").trim().replace(/[^\p{L}\p{N}_-]+/gu,"_").replace(/^_+|_+$/g,"") || "chek";
 }
 var receiptPreviewUrl=null;
-var receiptPreviewBlob=null;
-var receiptPreviewFilename="wwwmrm_receipt.png";
 
 function canvasPngBlob(canvas){
   var dataUrl=canvas.toDataURL("image/png");
@@ -585,64 +573,25 @@ function canvasPngBlob(canvas){
   return new Blob([bytes],{type:"image/png"});
 }
 
-// Вызывать только непосредственно из пользовательского нажатия:
-// системное меню браузера требует активного пользовательского действия.
-function trySharePng(blob,filename){
-  if(typeof File==="undefined" || typeof navigator.share!=="function")return false;
-  try{
-    var file=new File([blob],filename,{type:"image/png"});
-    if(typeof navigator.canShare==="function" && !navigator.canShare({files:[file]}))return false;
-    var sharePromise=navigator.share({files:[file],title:"Чек wwwmrm.nails"});
-    if(sharePromise && typeof sharePromise.then==="function"){
-      sharePromise.then(function(){
-        showToast("Меню отправки закрыто. Если ты выбрала сохранение, проверь Фото или Файлы.");
-      }).catch(function(err){
-        if(err && err.name==="AbortError")return;
-        showToast("Не удалось открыть системное меню. Удерживай изображение, чтобы сохранить его.");
-      });
-    }
-    return true;
-  }catch(err){
-    return false;
-  }
-}
-
-function openReceiptPreview(blob,filename){
+function openReceiptPreview(blob){
   var overlay=document.getElementById("receipt-preview");
   var img=document.getElementById("receipt-preview-image");
   if(receiptPreviewUrl)URL.revokeObjectURL(receiptPreviewUrl);
-  receiptPreviewBlob=blob;
-  receiptPreviewFilename=filename||"wwwmrm_receipt.png";
   receiptPreviewUrl=URL.createObjectURL(blob);
   img.src=receiptPreviewUrl;
   overlay.hidden=false;
-  showToast("Чек готов. Выбери «Поделиться PNG» или удерживай изображение.");
+  document.body.style.overflow="hidden";
 }
 
 function closeReceiptPreview(){
   var overlay=document.getElementById("receipt-preview");
   overlay.hidden=true;
+  document.body.style.overflow="";
   var img=document.getElementById("receipt-preview-image");
   img.removeAttribute("src");
   if(receiptPreviewUrl){
     URL.revokeObjectURL(receiptPreviewUrl);
     receiptPreviewUrl=null;
-  }
-  receiptPreviewBlob=null;
-}
-
-function shareReceiptPreview(){
-  if(!receiptPreviewBlob)return;
-  if(!trySharePng(receiptPreviewBlob,receiptPreviewFilename)){
-    showToast("Системное меню недоступно. Нажми и удерживай чек, чтобы сохранить изображение.");
-  }
-}
-
-function openReceiptImageSeparately(){
-  if(!receiptPreviewUrl)return;
-  var opened=window.open(receiptPreviewUrl,"_blank");
-  if(!opened){
-    showToast("Не удалось открыть отдельную вкладку. Нажми и удерживай изображение выше.");
   }
 }
 
@@ -653,10 +602,9 @@ function saveCanvas(canvas,filename){
 
   var blob=canvasPngBlob(canvas);
 
-  // На телефоне сначала предлагаем системное меню — оно вызывается прямо по нажатию.
+  // В Telegram на телефоне показываем чек на весь экран — его удобно заскринить.
   if(mobile){
-    if(trySharePng(blob,filename))return;
-    openReceiptPreview(blob,filename);
+    openReceiptPreview(blob);
     return;
   }
 
@@ -1105,11 +1053,6 @@ function closeGalleryLightbox(){
 }
 document.getElementById("gallery-lightbox-close").addEventListener("click",closeGalleryLightbox);
 document.getElementById("receipt-preview-close").addEventListener("click",closeReceiptPreview);
-document.getElementById("receipt-preview-share").addEventListener("click",shareReceiptPreview);
-document.getElementById("receipt-preview-open").addEventListener("click",openReceiptImageSeparately);
-document.getElementById("receipt-preview").addEventListener("click",function(e){
-  if(e.target===this)closeReceiptPreview();
-});
 
 document.getElementById("gallery-lightbox").addEventListener("click",function(e){
   if(e.target===this)closeGalleryLightbox();
@@ -1188,5 +1131,4 @@ render();
 </script>
 </body>
 </html>
-
 
