@@ -336,6 +336,38 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   .section { animation: none; }
 }
 
+
+/* Mobile PNG receipt fallback: preview with long-press/save option. */
+.receipt-preview{
+  position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;
+  padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));
+  background:rgba(5,4,10,.96);
+}
+.receipt-preview[hidden]{display:none!important}
+.receipt-preview-card{
+  width:min(100%,520px);max-height:100%;display:flex;flex-direction:column;align-items:center;
+  gap:12px;padding:16px;border:1px solid rgba(232,235,248,.18);border-radius:20px;
+  background:linear-gradient(145deg,rgba(35,29,48,.98),rgba(17,15,24,.98));
+  box-shadow:0 20px 70px rgba(0,0,0,.48);overflow:auto;
+}
+.receipt-preview-title{font-size:15px;font-weight:700;color:#f5f2ff}
+.receipt-preview-help{font-size:12px;line-height:1.5;color:#aaa2bc;text-align:center}
+.receipt-preview-image{
+  display:block;max-width:100%;max-height:58vh;width:auto;height:auto;object-fit:contain;
+  border-radius:12px;border:1px solid rgba(232,235,248,.16);touch-action:pan-y;
+}
+.receipt-preview-actions{width:100%;display:flex;gap:8px}
+.receipt-preview-actions a,.receipt-preview-actions button{
+  flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;
+  border-radius:12px;text-decoration:none;font:600 12px Inter,Arial,sans-serif;
+}
+.receipt-preview-download{
+  color:#fff;background:linear-gradient(135deg,#a987ff,#7953e8);border:0;
+}
+.receipt-preview-close{
+  color:#e8e2f5;background:rgba(255,255,255,.07);border:1px solid rgba(232,235,248,.16);
+}
+
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -427,6 +459,18 @@ h2{font-family:Georgia,"Times New Roman",serif;font-size:22px;line-height:1.15;f
   <button class="gallery-lightbox-close" id="gallery-lightbox-close" type="button" aria-label="Закрыть">×</button>
   <img id="gallery-lightbox-image" alt="">
   <div class="gallery-lightbox-caption" id="gallery-lightbox-caption"></div>
+</div>
+
+<div class="receipt-preview" id="receipt-preview" hidden role="dialog" aria-modal="true" aria-label="Сохранение PNG-чека">
+  <div class="receipt-preview-card">
+    <div class="receipt-preview-title">Чек готов 💜</div>
+    <div class="receipt-preview-help">Нажми и удерживай изображение, чтобы сохранить его в фотографии. Или воспользуйся кнопкой ниже.</div>
+    <img class="receipt-preview-image" id="receipt-preview-image" alt="PNG-чек wwwmrm.nails">
+    <div class="receipt-preview-actions">
+      <a class="receipt-preview-download" id="receipt-preview-download" href="#" download="wwwmrm_receipt.png">Скачать PNG</a>
+      <button class="receipt-preview-close" id="receipt-preview-close" type="button">Закрыть</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -521,13 +565,82 @@ function wrapCanvasText(ctx,text,maxWidth){
 function fileSafeName(v){
   return String(v||"").trim().replace(/[^\p{L}\p{N}_-]+/gu,"_").replace(/^_+|_+$/g,"") || "chek";
 }
+var receiptPreviewUrl=null;
+
+function canvasPngBlob(canvas){
+  var dataUrl=canvas.toDataURL("image/png");
+  var base64=dataUrl.split(",")[1]||"";
+  var binary=atob(base64);
+  var bytes=new Uint8Array(binary.length);
+  for(var i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:"image/png"});
+}
+
+function openReceiptPreview(blob,filename){
+  var overlay=document.getElementById("receipt-preview");
+  var img=document.getElementById("receipt-preview-image");
+  var download=document.getElementById("receipt-preview-download");
+  if(receiptPreviewUrl)URL.revokeObjectURL(receiptPreviewUrl);
+  receiptPreviewUrl=URL.createObjectURL(blob);
+  img.src=receiptPreviewUrl;
+  download.href=receiptPreviewUrl;
+  download.download=filename;
+  overlay.hidden=false;
+  showToast("Чек готов. Его можно сохранить из просмотра изображения.");
+}
+
+function closeReceiptPreview(){
+  var overlay=document.getElementById("receipt-preview");
+  overlay.hidden=true;
+  var img=document.getElementById("receipt-preview-image");
+  img.removeAttribute("src");
+  if(receiptPreviewUrl){
+    URL.revokeObjectURL(receiptPreviewUrl);
+    receiptPreviewUrl=null;
+  }
+}
+
 function saveCanvas(canvas,filename){
-  var link=document.createElement("a");
-  link.href=canvas.toDataURL("image/png");
-  link.download=filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints>1 && /Macintosh/i.test(navigator.userAgent));
+
+  // На компьютере оставляем привычное скачивание файла.
+  if(!mobile){
+    var desktopLink=document.createElement("a");
+    desktopLink.href=canvas.toDataURL("image/png");
+    desktopLink.download=filename;
+    document.body.appendChild(desktopLink);
+    desktopLink.click();
+    document.body.removeChild(desktopLink);
+    showToast("Чек сохранён в PNG");
+    return;
+  }
+
+  // На телефоне сначала пробуем открыть системное меню отправки файла.
+  // Вызов share выполняется в том же пользовательском действии.
+  var blob;
+  try{
+    blob=canvasPngBlob(canvas);
+    if(typeof File!=="undefined" && navigator.share && navigator.canShare){
+      var file=new File([blob],filename,{type:"image/png"});
+      if(navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:"Чек wwwmrm.nails"})
+          .then(function(){
+            showToast("Чек готов — выбери «Сохранить изображение» или «Сохранить в Файлы».");
+          })
+          .catch(function(err){
+            if(err && err.name==="AbortError")return;
+            openReceiptPreview(blob,filename);
+          });
+        return;
+      }
+    }
+  }catch(err){
+    // Если Web Share API недоступен в Telegram WebView, покажем предпросмотр.
+  }
+
+  // Резервный вариант для Telegram WebView без поддержки отправки файлов.
+  openReceiptPreview(blob||canvasPngBlob(canvas),filename);
 }
 function drawRoundRect(ctx,x,y,w,h,r){
   ctx.beginPath();
@@ -728,7 +841,6 @@ function saveReceiptPng(){
   cursor+=56;
 
   saveCanvas(canvas,"wwwmrm_receipt_"+fileSafeName(customerName||dateTxt)+".png");
-  showToast("Чек сохранён в PNG");
 }
 
 function localDate(){
@@ -965,11 +1077,19 @@ function closeGalleryLightbox(){
   document.getElementById("gallery-lightbox-image").removeAttribute("src");
 }
 document.getElementById("gallery-lightbox-close").addEventListener("click",closeGalleryLightbox);
+document.getElementById("receipt-preview-close").addEventListener("click",closeReceiptPreview);
+document.getElementById("receipt-preview").addEventListener("click",function(e){
+  if(e.target===this)closeReceiptPreview();
+});
+
 document.getElementById("gallery-lightbox").addEventListener("click",function(e){
   if(e.target===this)closeGalleryLightbox();
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape")closeGalleryLightbox();
+  if(e.key==="Escape"){
+    closeGalleryLightbox();
+    closeReceiptPreview();
+  }
 });
 document.querySelectorAll(".mode-btn").forEach(function(b){
   b.addEventListener("click",function(){
@@ -1039,3 +1159,4 @@ render();
 </script>
 </body>
 </html>
+
